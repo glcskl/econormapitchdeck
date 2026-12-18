@@ -504,6 +504,26 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
   .inner{height:210mm!important;padding:16mm 18mm!important;overflow:visible!important;
     justify-content:flex-start!important}
   .topbar,.dots,.nav,.hint,.leaf-deco{display:none!important}
+  .hero-split,.card,.qr-wrap{display:block!important}
+  .mock-window{display:block!important;width:100%!important;max-width:none!important;margin:4mm 0 0!important;
+    border:1px solid var(--line)!important;border-radius:3mm!important;box-shadow:none!important;overflow:hidden!important}
+  .mock-topbar{display:block!important;padding:1.5mm 2mm!important;font-size:7pt!important}
+  .mock-dots{display:none!important}
+  .mock-lock{display:inline!important;margin-left:4mm!important;font-size:7pt!important}
+  .mock-body{padding:2mm!important}
+  .mock-heading{display:block!important}
+  .mock-heading small{font-size:7pt!important}
+  .mock-heading strong{font-size:9pt!important}
+  .mock-badge{font-size:7pt!important;padding:1mm 2mm!important}
+  .gauge-row{display:flex!important;align-items:center!important;gap:3mm!important;margin-top:2mm!important}
+  .gauge{width:18mm!important;height:18mm!important;flex:0 0 18mm!important;border-width:1.5mm!important}
+  .gauge-inner{width:14mm!important;height:14mm!important}
+  .gauge-inner strong{font-size:12pt!important}
+  .gauge-inner small{font-size:6pt!important}
+  .mock-list{display:block!important;font-size:7pt!important}
+  .mock-list li{display:block!important;opacity:1!important;animation:none!important;
+    padding:1mm 0!important;border-bottom:1px solid var(--line)!important}
+  .mock-ok,.mock-warn{display:inline-block!important;width:3mm!important;height:3mm!important;margin-right:1mm!important}
   .rv{animation:none!important;opacity:1!important;transform:none!important}
   .mock-list li{opacity:1!important;animation:none!important}
   .card,.stat,.member,.figure,.trow{box-shadow:none!important;break-inside:avoid}
@@ -513,7 +533,19 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
   .member .photo{width:55mm}
   .qrbox{width:46mm!important;height:46mm!important}
   img.mark,img.photo,img.qrbox{object-fit:cover;display:block}
-  .contact-grid{min-height:0}
+  /* Печать: никаких flex-column со space-between — они накладывают блоки друг на друга */
+  .contact-grid{display:grid!important;grid-template-columns:1.45fr .85fr!important;
+    gap:6mm!important;align-items:start!important;flex:none!important;min-height:0!important}
+  .contact-side{display:block!important;flex:none!important;min-height:0!important}
+  .figures{margin-bottom:5mm!important}
+  .qr-mini{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;
+    gap:4mm!important;align-items:center!important;margin:5mm 0!important}
+  .qr-mini .qrbox{width:38mm!important;height:38mm!important}
+  .contact-list{margin-top:5mm!important}
+  .qr-final{display:block!important;text-align:center!important}
+  .qr-final .qrbox{margin:0 auto 6mm!important}
+  .qr-final .linkline{margin-top:6mm!important}
+  .card,.stat,.member,.figure,.trow,.hero-split,.team,.grid,.stats,.map-panel{break-inside:avoid}
 }
 @media(max-width:980px){
   .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}

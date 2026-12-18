@@ -30,3 +30,5 @@ jobs:
           test -s index.html
           grep -q 'Витебск' index.html
           grep -q 'geo-map' index.html
+          grep -q 'pdf-btn' index.html
+          test -s presentation.pdf

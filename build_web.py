@@ -30,17 +30,44 @@ def b64(path, mime):
         return "url(data:" + mime + ";base64," + base64.b64encode(fh.read()).decode() + ")"
 
 
-def portrait(path, box=520, quality=82):
-    """Квадратный портрет для карточки команды."""
-    im = Image.open(path)
-    im = ImageOps.exif_transpose(im).convert("RGB")
-    side = min(im.size)
-    left = (im.width - side) // 2
-    top = max(0, int((im.height - side) * 0.12))
-    im = im.crop((left, top, left + side, top + side))
-    im = im.resize((box, box), Image.LANCZOS)
+# Прямоугольники лиц в исходниках (x1, y1, x2, y2), найдены один раз через Vision.
+# Используются, чтобы оба портрета в карточках были одного масштаба и по центру.
+FACE_BOXES = {
+    "tokar.png": (361.8, 371.1, 529.5, 538.8),
+    "hristich.png": (275.1, 353.6, 614.9, 693.4),
+}
+
+
+def portrait(path, width=640, height=800, quality=90):
+    """Портрет 4:5: лицо одного размера, без растяжения и без серой подложки."""
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGBA")
+    face = FACE_BOXES.get(os.path.basename(path))
+    if face:
+        fw, fh = face[2] - face[0], face[3] - face[1]
+        scale = (width * 0.42) / max(fw, fh)  # лицо ~42% ширины кадра
+        cw, ch = width / scale, height / scale
+        cx, cy = (face[0] + face[2]) / 2, (face[1] + face[3]) / 2
+        left = max(0, min(cx - width / (2 * scale), im.width - cw))
+        top = max(0, min(cy - (height * 0.34) / scale, im.height - ch))
+        im = im.crop((int(left), int(top), int(left + cw), int(top + ch)))
+    else:
+        alpha_box = im.getchannel("A").point(lambda v: 255 if v > 12 else 0).getbbox()
+        if alpha_box:
+            pad = 18
+            im = im.crop(
+                (
+                    max(0, alpha_box[0] - pad),
+                    max(0, alpha_box[1] - pad),
+                    min(im.width, alpha_box[2] + pad),
+                    min(im.height, alpha_box[3] + pad),
+                )
+            )
+    fit = min(width / im.width, height / im.height)
+    im = im.resize((max(1, int(im.width * fit)), max(1, int(im.height * fit))), Image.LANCZOS)
+    canvas = Image.new("RGBA", (width, height), (249, 251, 247, 255))
+    canvas.alpha_composite(im, ((width - im.width) // 2, (height - im.height) // 2))
     buf = io.BytesIO()
-    im.save(buf, "JPEG", quality=quality, optimize=True)
+    canvas.convert("RGB").save(buf, "JPEG", quality=quality, optimize=True)
     return "url(data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode() + ")"
 
 
@@ -381,16 +408,20 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
 .trow.win .num,.trow.win b{color:var(--forest)}
 
 /* ---------- команда ---------- */
-.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px);max-width:900px}
-.member{display:grid;grid-template-columns:clamp(96px,12vw,150px) minmax(0,1fr);gap:clamp(12px,1.8vw,24px);
-  align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(12px,1.6vw,20px)}
-.member .photo{width:100%;aspect-ratio:1;border-radius:14px;background-color:var(--mint);background-size:cover;background-position:center 20%}
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px);
+  max-width:760px;margin-inline:auto;width:100%}
+.member{display:flex;flex-direction:column;align-items:center;text-align:center;
+  background:var(--paper);border:1px solid var(--line);border-radius:20px;
+  padding:clamp(14px,2vw,24px)}
+.member .photo{width:min(100%,215px);aspect-ratio:4/5;border-radius:14px;margin-bottom:14px;
+  background-color:var(--cream);background-size:cover;background-position:center;
+  border:1px solid var(--line)}
 .member .ph1{background-image:var(--ph1)}
 .member .ph2{background-image:var(--ph2)}
 .member h3{font-size:clamp(.95rem,1.4vw,1.2rem);color:var(--forest-deep)}
-.member .role{font-size:.75rem;font-weight:800;color:var(--green-dark);margin:6px 0}
+.member .role{font-size:.72rem;font-weight:800;color:var(--green-dark);margin:6px 0 8px}
 .member p{font-size:clamp(.68rem,.9vw,.8rem);color:var(--muted);line-height:1.5}
-.member .focus{margin-top:9px;font-size:.66rem;font-weight:700;color:var(--forest)}
+.member .focus{margin-top:8px;font-size:.66rem;font-weight:700;color:var(--forest)}
 
 /* ---------- qr ---------- */
 .qr-wrap{display:flex;align-items:center;gap:clamp(18px,3vw,44px);flex-wrap:wrap}
@@ -446,6 +477,10 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
 .counter{font-size:.68rem;font-weight:800;letter-spacing:.16em;color:var(--forest);
   background:rgba(249,251,247,.9);border:1px solid var(--line);border-radius:100px;
   padding:8px 14px;backdrop-filter:blur(10px)}
+.pdf-btn{pointer-events:auto;font-size:.68rem;font-weight:800;letter-spacing:.1em;text-decoration:none;
+  color:#fff;background:var(--forest);border-radius:100px;padding:8px 15px;transition:.2s}
+.pdf-btn:hover{background:var(--green-dark);transform:translateY(-1px)}
+.topbar-right{display:flex;align-items:center;gap:8px;pointer-events:none}
 .dots{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:60;align-items:center}
 .dots span{width:7px;height:7px;border-radius:99px;background:#b9cdbd;cursor:pointer;transition:all .3s}
 .dots span.on{width:26px;background:var(--green)}
@@ -458,6 +493,28 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
   letter-spacing:.06em;opacity:.8}
 .dark~.hint{color:rgba(232,243,236,.6)}
 
+@media print{
+  @page{size:A4 landscape;margin:0}
+  html,body{height:auto;background:#fff;overflow:visible}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .slide,.slide.active,.slide.enter,.slide.leave{position:relative!important;inset:auto!important;
+    display:block!important;width:297mm;height:210mm;overflow:hidden;
+    page-break-after:always;break-after:page;animation:none!important;transform:none!important;opacity:1!important}
+  .slide:last-of-type{page-break-after:auto;break-after:auto}
+  .inner{height:210mm!important;padding:16mm 18mm!important;overflow:visible!important;
+    justify-content:flex-start!important}
+  .topbar,.dots,.nav,.hint,.leaf-deco{display:none!important}
+  .rv{animation:none!important;opacity:1!important;transform:none!important}
+  .mock-list li{opacity:1!important;animation:none!important}
+  .card,.stat,.member,.figure,.trow{box-shadow:none!important;break-inside:avoid}
+  h1{font-size:38pt!important}h2{font-size:27pt!important}
+  .lead{font-size:11pt!important;max-width:none}
+  .team{max-width:190mm}
+  .member .photo{width:55mm}
+  .qrbox{width:46mm!important;height:46mm!important}
+  img.mark,img.photo,img.qrbox{object-fit:cover;display:block}
+  .contact-grid{min-height:0}
+}
 @media(max-width:980px){
   .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hero-split{grid-template-columns:1fr;gap:16px}
@@ -477,7 +534,7 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
   .trow{grid-template-columns:34px 1fr;gap:6px 10px}
   .trow>div:nth-child(3),.trow>div:nth-child(4){grid-column:2}
   .trow.head-row{display:none}
-  .member{grid-template-columns:84px 1fr}
+  .member .photo{width:min(100%,180px)}
   .mock-window{display:none}
   .dots{bottom:12px}.nav{bottom:8px;right:10px}
   .nav button{width:34px;height:34px}
@@ -490,7 +547,7 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
 
 <div class="topbar">
   <div class="brand-line"><span class="mark" aria-hidden="true"></span>ЭкоНорма<span style="color:var(--green)">BY</span></div>
-  <div class="counter" id="counter">01 / 11</div>
+  <div class="topbar-right"><a class="pdf-btn" href="presentation.pdf" download>↓ PDF</a><div class="counter" id="counter">01 / 11</div></div>
 </div>
 
 <!-- 01 · НАЗВАНИЕ ПРОЕКТА -->
@@ -666,14 +723,20 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
       <h2>Кто делает продукт: <em>роли, сфера и опыт относительно проекта</em></h2>
       <p class="lead">Два основателя — продуктовое управление и маркетинг. Каждый отвечает за свой участок, а не за «всё понемногу».</p></div>
     <div class="team rv" style="--d:.12s">
-      <div class="member">
+      <article class="member">
         <div class="photo ph1" role="img" aria-label="Токарь Глеб Максимович"></div>
-        <div><h3>Токарь Глеб Максимович</h3><div class="role">CEO · управленец · product owner</div><p>Профильная сфера: разработка и управление цифровыми продуктами (workdo.ru, StartUp Space VSTU, победы в хакатонах).</p><p class="focus">В проекте: стратегия, бизнес-модель, партнёрства, продуктовая логика ПОД-9/10.</p></div>
-      </div>
-      <div class="member">
+        <h3>Токарь Глеб Максимович</h3>
+        <div class="role">CEO · продукт и партнёрства</div>
+        <p>Разработка и управление цифровыми продуктами: workdo.ru, StartUp Space VSTU, хакатоны.</p>
+        <p class="focus">В проекте: стратегия, бизнес-модель, логика ПОД-9/10.</p>
+      </article>
+      <article class="member">
         <div class="photo ph2" role="img" aria-label="Христич Даниил Андреевич"></div>
-        <div><h3>Христич Даниил Андреевич</h3><div class="role">Маркетолог · CustDev</div><p>Профильная сфера: маркетинг и исследование аудитории в учебных и хакатон-проектах Space University.</p><p class="focus">В проекте: позиционирование, каналы привлечения, коммуникация с МСБ.</p></div>
-      </div>
+        <h3>Христич Даниил Андреевич</h3>
+        <div class="role">Маркетолог · CustDev</div>
+        <p>Маркетинг и исследование аудитории в учебных и хакатон-проектах Space University.</p>
+        <p class="focus">В проекте: позиционирование, каналы, коммуникация с МСБ.</p>
+      </article>
     </div>
     <div class="chips rv" style="--d:.2s;margin-top:clamp(12px,2vh,22px)">
       <span class="chip">Учебный проект ЛЭС · 2026</span>
@@ -782,9 +845,44 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
 </html>
 """
 
+page = HTML.replace("__VARS__", VARS).replace("__MAP__", MAP)
 with open(OUT, "w", encoding="utf-8") as f:
-    f.write(HTML.replace("__VARS__", VARS).replace("__MAP__", MAP))
+    f.write(page)
 
 print("SAVED:", OUT)
 print("SIZE: %.2f MB" % (os.path.getsize(OUT) / 1048576))
 print("QR:", SITE_URL)
+
+PDF = os.path.join(BASE, "presentation.pdf")
+try:
+    from weasyprint import HTML as PrintHTML
+
+    # WeasyPrint не раскрывает var() в background-image — в печати используем <img> с data URI
+    def data_uri(value):
+        return value[4:-1] if value.startswith("url(") else value
+
+    print_page = page
+    for name, value in (("--font-manrope", FONT),):
+        print_page = print_page.replace("var(" + name + ")", value)
+    print_page = print_page.replace(
+        '<span class="mark" aria-hidden="true"></span>',
+        '<img class="mark" src="' + data_uri(LOGO) + '" alt="">',
+    )
+    print_page = print_page.replace(
+        '<div class="photo ph1" role="img" aria-label="Токарь Глеб Максимович"></div>',
+        '<img class="photo ph1" src="' + data_uri(PH1) + '" alt="Токарь Глеб Максимович">',
+    )
+    print_page = print_page.replace(
+        '<div class="photo ph2" role="img" aria-label="Христич Даниил Андреевич"></div>',
+        '<img class="photo ph2" src="' + data_uri(PH2) + '" alt="Христич Даниил Андреевич">',
+    )
+    print_page = print_page.replace(
+        '<div class="qrbox"></div>',
+        '<img class="qrbox" src="' + data_uri(QR) + '" alt="QR-код на сайт проекта">',
+    )
+    PrintHTML(string=print_page, base_url=BASE).write_pdf(PDF)
+    print("PDF: %s (%.2f MB)" % (PDF, os.path.getsize(PDF) / 1048576))
+except ImportError:
+    print("PDF: пропущено (pip install weasyprint)")
+except Exception as exc:
+    print("PDF: не удалось собрать —", exc)

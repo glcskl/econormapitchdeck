@@ -8,7 +8,10 @@
 
 import base64
 import io
+import json
+import math
 import os
+import re
 
 from PIL import Image, ImageDraw, ImageOps
 import qrcode
@@ -75,6 +78,126 @@ def make_qr(url, filename, px=560):
     img.save(buf, "PNG", optimize=True)
     return "url(data:image/png;base64," + base64.b64encode(buf.getvalue()).decode() + ")"
 
+
+def build_map_svg():
+    """Статическая версия карты плотности с сайта: контур РБ + гексагоны по городам."""
+    with open(os.path.join(IMAGES, "belarus.geo.json"), encoding="utf-8") as fh:
+        geo = json.load(fh)
+    polygon = geo["features"][0]["geometry"]["coordinates"][0]
+    with open(os.path.join(IMAGES, "map-data.js"), encoding="utf-8") as fh:
+        data = fh.read()
+    cities = []
+    for name, lat, lon, target, pilot, risk in re.findall(
+        r"name:'([^']+)'[^}]*lat:([\d.]+),\s*lon:([\d.]+),[^}]*target:(\d+),\s*pilot:(true|false),\s*risk:'(\w+)'",
+        data,
+    ):
+        cities.append(
+            {
+                "name": name,
+                "x": 26 + (float(lon) - 23.0) / 9.9 * 588,
+                "y": 372 - (float(lat) - 51.1) / 5.2 * 348,
+                "target": int(target),
+                "pilot": pilot == "true",
+                "risk": risk,
+            }
+        )
+
+    def hex_points(cx, cy, r):
+        return " ".join(
+            f"{cx + r * math.cos(math.radians(60 * k - 30)):.1f},"
+            f"{cy + r * math.sin(math.radians(60 * k - 30)):.1f}"
+            for k in range(6)
+        )
+
+    def fmt(n):
+        return f"{n:,}".replace(",", " ")
+
+    palette = {
+        "high": "#6fb98a",
+        "medium": "#4c9a70",
+        "low": "#3f7b5c",
+        "amber": "#c99f57",
+    }
+    out = [
+        '<svg class="geo-map" viewBox="0 0 640 400" role="img" '
+        'aria-label="Карта плотности целевых организаций по Беларуси">',
+        '<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">'
+        '<path d="M32 0H0V32" fill="none" stroke="rgba(255,255,255,.045)" stroke-width="1"/>'
+        "</pattern></defs>",
+        '<rect width="640" height="400" fill="url(#grid)"/>',
+    ]
+    outline = " ".join(
+        f"{26 + (lon - 23.0) / 9.9 * 588:.1f},{372 - (lat - 51.1) / 5.2 * 348:.1f}"
+        for lon, lat in polygon
+    )
+    out.append(f'<polygon points="{outline}" fill="#103428" stroke="#3c7a5b" stroke-width="1.5"/>')
+
+    for c in cities:
+        density = 7.0 + min(2.5, c["target"] / 3600)
+        radius = 12 + math.sqrt(c["target"]) / 7
+        rings = 3 if c["target"] > 1000 else 2
+        color = "#e5b35c" if c["pilot"] else palette.get(c["risk"], "#4c9a70")
+        opacity = min(0.82, 0.3 + c["target"] / 14000)
+        for q in range(-rings, rings + 1):
+            for s in range(-rings, rings + 1):
+                if abs(q + s) > rings:
+                    continue
+                hx = c["x"] + q * density * 1.75
+                hy = c["y"] + (s + q / 2) * density * 1.5
+                if math.hypot(hx - c["x"], hy - c["y"]) > radius:
+                    continue
+                pts = hex_points(hx, hy, density * 0.82)
+                out.append(
+                    f'<polygon points="{hex_points(hx, hy + 2.5, density * 0.82)}" '
+                    f'fill="#061b14" opacity=".35"/>'
+                )
+                out.append(
+                    f'<polygon points="{pts}" fill="{color}" opacity="{opacity:.2f}" '
+                    'stroke="rgba(255,255,255,.12)" stroke-width=".6"/>'
+                )
+
+    majors = {"Минск", "Витебск", "Гомель", "Брест", "Гродно", "Могилёв"}
+    for c in cities:
+        x, y = c["x"], c["y"]
+        if c["pilot"]:
+            out.append(
+                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="13" fill="none" stroke="#e5b35c" '
+                'stroke-width="1.5" opacity=".65"/>'
+            )
+            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="#f4c877"/>')
+            out.append(
+                f'<text x="{x - 68:.1f}" y="{y - 20:.1f}" fill="#f7dfb4" '
+                'font-size="14" font-weight="800">ВИТЕБСК · ПИЛОТ</text>'
+            )
+            out.append(
+                f'<text x="{x - 68:.1f}" y="{y + 27:.1f}" fill="#e8f3ec" '
+                f'font-size="12" font-weight="700">{fmt(c["target"])} организаций</text>'
+            )
+        else:
+            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="#d8f0e1"/>')
+            if c["name"] in majors:
+                lx = x + 10 if c["name"] != "brest" else x + 10
+                out.append(
+                    f'<text x="{lx:.1f}" y="{y - 6:.1f}" fill="#e8f3ec" '
+                    f'font-size="11.5" font-weight="700">{c["name"]}</text>'
+                )
+                out.append(
+                    f'<text x="{lx:.1f}" y="{y + 9:.1f}" fill="#9ccfb0" '
+                    f'font-size="10">{fmt(c["target"])}</text>'
+                )
+    out.append(
+        '<g transform="translate(24,26)">'
+        '<circle cx="0" cy="0" r="5" fill="#e5b35c"/>'
+        '<text x="12" y="4" fill="#cfe4d6" font-size="10">пилотный регион</text>'
+        '<circle cx="140" cy="0" r="5" fill="#6fb98a"/>'
+        '<text x="152" y="4" fill="#cfe4d6" font-size="10">плотность целевых организаций</text>'
+        "</g>"
+    )
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+MAP = build_map_svg()
 
 FONT = b64(os.path.join(FONTS, "Manrope.ttf"), "font/ttf")
 LOGO = b64(os.path.join(IMAGES, "logo.svg"), "image/svg+xml")
@@ -188,6 +311,10 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
 .money{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .money b{font-size:clamp(1.7rem,3vw,2.6rem);font-weight:800;letter-spacing:-.05em;color:var(--forest)}
 .money span{font-size:.75rem;color:var(--muted)}
+.bignum{font-size:clamp(1.9rem,3.4vw,3rem);font-weight:800;letter-spacing:-.06em;line-height:.95;
+  color:var(--forest);font-variant-numeric:tabular-nums;margin-top:12px}
+.bignum small{font-size:.34em;letter-spacing:-.01em;color:var(--muted);font-weight:700;margin-left:6px}
+.bignum::after{content:'';display:block;width:38px;height:3px;border-radius:2px;background:var(--green);margin-top:12px}
 
 /* ---------- декорации ---------- */
 .leaf-deco{position:absolute;z-index:0;width:min(38vw,520px);color:var(--sage);opacity:.3;
@@ -278,6 +405,38 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
 .linkline .box{border:1px solid var(--line);border-radius:100px;padding:7px 14px;background:rgba(255,255,255,.7)}
 .dark .linkline .box{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
 
+/* ---------- карта и контакты ---------- */
+.map-panel{position:relative;border-radius:18px;overflow:hidden;min-height:0;
+  border:1px solid rgba(255,255,255,.14);background:linear-gradient(155deg,#0b241c,#123a2e);
+  box-shadow:0 16px 40px rgba(11,36,28,.18)}
+.geo-map{width:100%;height:100%;display:block}
+.map-panel::after{content:'Оценочная визуализация по данным Белстат и модели проекта';
+  position:absolute;left:16px;bottom:10px;font-size:.58rem;color:rgba(232,243,236,.55)}
+.contact-grid{display:grid;grid-template-columns:1.55fr .8fr;gap:clamp(12px,2vw,24px);
+  align-items:stretch;min-height:0;flex:1}
+.contact-side{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0}
+.figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.figure{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(8px,1.2vw,14px)}
+.figure b{display:block;font-size:clamp(1rem,1.8vw,1.55rem);font-weight:800;letter-spacing:-.055em;
+  line-height:1;color:var(--forest);font-variant-numeric:tabular-nums}
+.figure span{display:block;margin-top:6px;font-size:.57rem;color:var(--muted);line-height:1.35}
+.figure.hl{background:var(--mint);border-color:var(--sage)}
+.qr-mini{display:flex;align-items:center;gap:clamp(10px,1.6vw,18px);background:var(--paper);
+  border:1px solid var(--line);border-radius:16px;padding:clamp(8px,1.2vw,14px);min-width:0}
+.qr-mini .qrbox{width:clamp(76px,11vh,122px);height:clamp(76px,11vh,122px);border-radius:12px}
+.qr-mini small{display:block;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;
+  font-weight:800;color:var(--green-dark)}
+.qr-mini b{display:block;font-size:clamp(.7rem,1vw,.86rem);color:var(--forest);margin-top:5px;
+  overflow-wrap:anywhere;line-height:1.35}
+.contact-list{display:grid;gap:8px}
+.contact-list a,.contact-list span{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 13px;border:1px solid var(--line);border-radius:12px;background:var(--paper);
+  font-size:clamp(.66rem,.9vw,.78rem);color:var(--ink);text-decoration:none}
+.contact-list b{font-weight:800;color:var(--forest)}
+.contact-list em{font-style:normal;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);font-weight:800}
+.dark .contact-list a,.dark .contact-list span{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+
 /* ---------- навигация ---------- */
 .topbar{position:fixed;z-index:60;top:14px;left:var(--side);right:var(--side);display:flex;
   align-items:center;justify-content:space-between;pointer-events:none}
@@ -304,6 +463,9 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
   .hero-split{grid-template-columns:1fr;gap:16px}
   .hero-split .mock-window{max-width:440px}
   .leaf-deco{width:60vw;opacity:.18}
+  .contact-grid{grid-template-columns:1fr;gap:10px}
+  .map-panel{min-height:min(42vh,320px)}
+  .contact-side{gap:8px}
   .hint{display:none}
 }
 @media(max-width:720px){
@@ -373,9 +535,9 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
       <h2>Экология — это не только про природу.<br><em>Это про штрафы и бумажную волокиту</em></h2>
       <p class="lead">Малый бизнес обязан вести учёт отходов, но делает это так, словно живёт в 2005 году.</p></div>
     <div class="grid g3 rv" style="--d:.14s">
-      <div class="card red"><div class="ico">§</div><h3>Жёсткий контроль</h3><p>Ст. 16.44 КоАП РБ: до 30 БВ для должностных лиц, до 100 БВ для ИП и до 500 БВ для юрлиц — до 22 500 BYN. За грубые нарушения — приостановка работы.</p><span class="tag">Главный страх: нет журнала в момент проверки</span></div>
-      <div class="card amber"><div class="ico">▤</div><h3>Бумажный учёт</h3><p>ПОД-9 и ПОД-10, паспорта, договоры и акты живут в папках и разрозненных Excel. Данные дублируются, версии расходятся, историю не восстановить.</p><span class="tag">Проверка = ночь на переписывание</span></div>
-      <div class="card blue"><div class="ico">↻</div><h3>Текучесть ответственных</h3><p>Штатного эколога в малой организации нет: обязанности висят на бухгалтере или завхозе. После увольнения знания теряются, новичок разбирается неделями.</p><span class="tag">Онбординг за 1 день вместо недель</span></div>
+      <div class="card red"><div class="ico">01</div><h3>Жёсткий контроль</h3><p>Ст. 16.44 КоАП РБ: до 30 БВ для должностных лиц, до 100 БВ для ИП и до 500 БВ для юрлиц — до 22 500 BYN. За грубые нарушения — приостановка работы.</p><span class="tag">Главный страх: нет журнала в момент проверки</span></div>
+      <div class="card amber"><div class="ico">02</div><h3>Бумажный учёт</h3><p>ПОД-9 и ПОД-10, паспорта, договоры и акты живут в папках и разрозненных Excel. Данные дублируются, версии расходятся, историю не восстановить.</p><span class="tag">Проверка = ночь на переписывание</span></div>
+      <div class="card blue"><div class="ico">03</div><h3>Текучесть ответственных</h3><p>Штатного эколога в малой организации нет: обязанности висят на бухгалтере или завхозе. После увольнения знания теряются, новичок разбирается неделями.</p><span class="tag">Онбординг за 1 день вместо недель</span></div>
     </div>
     <div class="stats rv" style="--d:.22s;margin-top:clamp(12px,2vh,22px)">
       <div class="stat"><strong>135 000</strong><span>организаций МСБ в РБ</span></div>
@@ -411,8 +573,8 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
       <h2>Портрет потребителя: <em>малый бизнес, у которого есть отходы и инспектор</em></h2>
       <p class="lead">Владелец или главный бухгалтер организации на 1–10 площадок. Штатного эколога нет, а требования законодательства и штраф за нарушение — реальные.</p></div>
     <div class="grid g2 rv" style="--d:.12s">
-      <div class="card" style="display:flex;gap:18px;align-items:flex-start"><div class="ico" style="flex:0 0 34px">👤</div><div><h3>Кто принимает решение</h3><p>Владелец МСБ, главный бухгалтер или ответственный за экологию. Боится штрафа по ст. 16.44 КоАП и хочет видеть готовность к проверке за 30 секунд.</p><span class="tag">Без ИТ-отдела · запуск за 1 день · 240 BYN/год</span></div></div>
-      <div class="card"><div class="ico">◫</div><h3>Ключевые сегменты</h3><p>Производство и мастерские · общепит и кофе-пойнты · торговля и склады · автосервисы и СТО. У всех — учётные отходы, договор с перевозчиком и сезонные проверки.</p><span class="tag">Пилот — Витебск, затем областные центры</span></div>
+      <div class="card" style="display:flex;gap:18px;align-items:flex-start"><div class="ico" style="flex:0 0 34px">01</div><div><h3>Кто принимает решение</h3><p>Владелец МСБ, главный бухгалтер или ответственный за экологию. Боится штрафа по ст. 16.44 КоАП и хочет видеть готовность к проверке за 30 секунд.</p><span class="tag">Без ИТ-отдела · запуск за 1 день · 240 BYN/год</span></div></div>
+      <div class="card"><div class="ico">02</div><h3>Ключевые сегменты</h3><p>Производство и мастерские · общепит и кофе-пойнты · торговля и склады · автосервисы и СТО. У всех — учётные отходы, договор с перевозчиком и сезонные проверки.</p><span class="tag">Пилот — Витебск, затем областные центры</span></div>
     </div>
     <div class="stats rv" style="--d:.2s;margin-top:clamp(12px,2vh,22px)">
       <div class="stat"><strong>53 120</strong><span>целевых организаций (SAM-база)</span></div>
@@ -446,10 +608,10 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
       <h2>Конкурентное преимущество: <em>готовность к проверке как сервис</em></h2>
       <p class="lead">Не ещё один журнал, а понятный цифровой процесс с измеримым результатом — одной цифрой индекса готовности.</p></div>
     <div class="grid g2 rv" style="--d:.12s">
-      <div class="card"><div class="ico">✦</div><h3>Локализация под РБ из коробки</h3><p>ПОД-9/10, классификатор отходов, Постановление № 31 и требования Минприроды учтены в продукте.</p></div>
-      <div class="card"><div class="ico">30"</div><h3>Индекс готовности за 30 секунд</h3><p>Без регистрации: демонстрационный чек-лист показывает риск и список первоочередных шагов.</p></div>
-      <div class="card"><div class="ico">1</div><h3>Старт за один день</h3><p>Регистрация, инвентаризация и первый учёт без ИТ-отдела и долгих внедрений.</p></div>
-      <div class="card"><div class="ico">BYN</div><h3>Своя валюта и документы</h3><p>Подписка в белорусских рублях, закрывающие документы для налоговой, обновление базы при изменении законодательства.</p></div>
+      <div class="card"><div class="ico">01</div><h3>Локализация под РБ из коробки</h3><p>ПОД-9/10, классификатор отходов, Постановление № 31 и требования Минприроды учтены в продукте.</p></div>
+      <div class="card"><div class="ico">02</div><h3>Индекс готовности за 30 секунд</h3><p>Без регистрации: демонстрационный чек-лист показывает риск и список первоочередных шагов.</p></div>
+      <div class="card"><div class="ico">03</div><h3>Старт за один день</h3><p>Регистрация, инвентаризация и первый учёт без ИТ-отдела и долгих внедрений.</p></div>
+      <div class="card"><div class="ico">04</div><h3>Своя валюта и документы</h3><p>Подписка в белорусских рублях, закрывающие документы для налоговой, обновление базы при изменении законодательства.</p></div>
     </div>
     <div class="grid g3 rv" style="--d:.2s;margin-top:clamp(12px,2vh,22px)">
       <div class="stat"><strong>240 BYN</strong><span>годовый чек для микро-бизнеса</span></div>
@@ -466,9 +628,9 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
       <h2>Ёмкость рынка: <em>TAM → SAM → SOM</em></h2>
       <p class="lead">Оценка по модели B2B SaaS. Средний чек — 240 BYN в год для одного заведения.</p></div>
     <div class="grid g3 rv" style="--d:.12s">
-      <div class="card"><div class="ico">TAM</div><h3>Общий рынок</h3><div class="money"><b>32,4 млн</b><span>BYN / год</span></div><p style="margin-top:10px">135 000 организаций МСБ × 240 BYN. С учётом ИП верхняя граница — свыше 81 млн BYN.</p></div>
-      <div class="card"><div class="ico">SAM</div><h3>Доступный рынок</h3><div class="money"><b>12,75 млн</b><span>BYN / год</span></div><p style="margin-top:10px">53 120 малых организаций, образующих учётные отходы. Крупные игроки и госсектор исключены.</p></div>
-      <div class="card" style="background:var(--mint);border-color:var(--sage)"><div class="ico">SOM</div><h3>Цель на 3 года</h3><div class="money"><b>383 тыс.</b><span>BYN / год</span></div><p style="margin-top:10px">Консервативные 3% от SAM: около 1 594 клиента × 240 BYN (~118 тыс. USD).</p></div>
+      <div class="card"><div class="ico">TAM</div><h3>Общий рынок</h3><div class="bignum">32,4<small>млн BYN / год</small></div><p style="margin-top:10px">135 000 организаций МСБ × 240 BYN. С учётом ИП верхняя граница — свыше 81 млн BYN.</p></div>
+      <div class="card"><div class="ico">SAM</div><h3>Доступный рынок</h3><div class="bignum">12,75<small>млн BYN / год</small></div><p style="margin-top:10px">53 120 малых организаций, образующих учётные отходы. Крупные игроки и госсектор исключены.</p></div>
+      <div class="card" style="background:var(--mint);border-color:var(--sage)"><div class="ico">SOM</div><h3>Цель на 3 года</h3><div class="bignum">383<small>тыс. BYN / год</small></div><p style="margin-top:10px">Консервативные 3% от SAM: около 1 594 клиента × 240 BYN (~118 тыс. USD).</p></div>
     </div>
     <div class="card rv" style="--d:.2s;margin-top:clamp(12px,2vh,22px);display:flex;gap:clamp(14px,3vw,42px);flex-wrap:wrap;align-items:center;justify-content:space-between">
       <div><h3>Региональный пилот · Витебск</h3><p>54 493 субъекта МСП в области, 9 005 юрлиц. Допущение: 40% юрлиц в областном центре и 40% из них образуют учётные отходы.</p></div>
@@ -484,8 +646,8 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
       <h2>Сколько нужно ресурсов — <em>денег и времени</em></h2>
       <p class="lead">Небольшой чек, обязательный спрос и масштабируемая подписка. Раунд рассчитан на запуск MVP и пилот в Витебске с выходом в 2 региона.</p></div>
     <div class="grid g2 rv" style="--d:.12s">
-      <div class="card"><div class="ico">₽</div><h3>Деньги: раунд 45 000 BYN</h3><p>~13 500 USD, pre-seed на 6–9 месяцев. Разработка — 45% (20 250 BYN), маркетинг — 25% (11 250), методология и юридическая база — 15% (6 750), операционные — 15% (6 750).</p><span class="tag">Цель: MVP + пилот, 120+ платящих клиентов</span></div>
-      <div class="card"><div class="ico">◷</div><h3>Время: от идеи до Scale</h3><p>Месяцы 1–3 — MVP и 10–15 пилотов в Витебске. 4–6 — V1.0, автоакты и экспорт в 1С, 80+ клиентов. 7–12+ — ИИ-ассистент, маркетплейс, выход в другие регионы, 300+ клиентов.</p><span class="tag">Первая ценность клиента — за 1 день</span></div>
+      <div class="card"><div class="ico">01</div><h3>Деньги: раунд 45 000 BYN</h3><p>~13 500 USD, pre-seed на 6–9 месяцев. Разработка — 45% (20 250 BYN), маркетинг — 25% (11 250), методология и юридическая база — 15% (6 750), операционные — 15% (6 750).</p><span class="tag">Цель: MVP + пилот, 120+ платящих клиентов</span></div>
+      <div class="card"><div class="ico">02</div><h3>Время: от идеи до Scale</h3><p>Месяцы 1–3 — MVP и 10–15 пилотов в Витебске. 4–6 — V1.0, автоакты и экспорт в 1С, 80+ клиентов. 7–12+ — ИИ-ассистент, маркетплейс, выход в другие регионы, 300+ клиентов.</p><span class="tag">Первая ценность клиента — за 1 день</span></div>
     </div>
     <div class="stats rv" style="--d:.2s;margin-top:clamp(12px,2vh,22px)">
       <div class="stat"><strong>240 / 540</strong><span>BYN в год: «Микро» / «Бизнес»</span></div>
@@ -513,30 +675,36 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
         <div><h3>Христич Даниил Андреевич</h3><div class="role">Маркетолог · CustDev</div><p>Профильная сфера: маркетинг и исследование аудитории в учебных и хакатон-проектах Space University.</p><p class="focus">В проекте: позиционирование, каналы привлечения, коммуникация с МСБ.</p></div>
       </div>
     </div>
-    <div class="card rv" style="--d:.2s;margin-top:clamp(12px,2vh,22px)">
-      <h3>Миссия команды</h3><p>Сделать экологический комплаенс простым для малого бизнеса: без штрафов, авралов и ручной рутины. Требования Минприроды превращаются в понятный цифровой процесс.</p>
+    <div class="chips rv" style="--d:.2s;margin-top:clamp(12px,2vh,22px)">
+      <span class="chip">Учебный проект ЛЭС · 2026</span>
+      <span class="chip">Пилот: Витебск → область</span>
+      <span class="chip">ПОД-9/10 · Постановление № 31</span>
     </div>
   </div>
 </section>
 
-<!-- 10 · КОНТАКТЫ ПРОЕКТА -->
+<!-- 10 · ГЕОГРАФИЯ И КОНТАКТЫ -->
 <section class="slide">
   <div class="inner">
-    <div class="head rv"><span class="kicker"><i></i> 10 / Контакты проекта</span>
-      <h2>Связаться с командой <em>и открыть сайт проекта</em></h2>
-      <p class="lead">Наведите камеру на QR-код — откроется сайт ЭкоНорма BY с демо-проверкой готовности к проверке.</p></div>
-    <div class="grid g2 rv" style="--d:.12s;align-items:center">
-      <div class="qr-wrap"><div class="qrbox"></div><div>
-        <h3 style="color:var(--forest);font-size:clamp(1rem,1.5vw,1.25rem)">Сайт веб-презентации и продукта</h3>
-        <p style="font-size:.8rem;color:var(--muted);margin-top:8px;line-height:1.6">Полная версия: карта спроса, демо «Готовы ли вы к проверке?», тарифы, рынок, прогноз и инвестиции.</p>
-        <div class="linkline"><span class="box">glcskl.github.io/eko-norma</span></div>
-      </div></div>
-      <div class="card"><div class="ico">↗</div><h3>Каналы связи</h3>
-        <p>Сайт проекта — <b>glcskl.github.io/eko-norma/index.html</b></p>
-        <p style="margin-top:10px">Репозиторий — <b>github.com/glcskl/eko-norma</b></p>
-        <p style="margin-top:10px">Telegram — <b>@glebentired</b> (Глеб Токарь)</p>
-        <p style="margin-top:10px">На сайте есть форма заявки: покажем прототип кабинета и посчитаем экономию времени и денег.</p>
-        <span class="tag">Первая проверка — бесплатно</span>
+    <div class="head rv"><span class="kicker"><i></i> 10 / География и контакты</span>
+      <h2>Витебск — пилот, <em>дальше — область</em></h2>
+      <p class="lead">Плотность целевых организаций по городам Беларуси из модели проекта.</p></div>
+    <div class="contact-grid rv" style="--d:.12s">
+      <div class="map-panel">__MAP__</div>
+      <div class="contact-side">
+        <div class="figures">
+          <div class="figure"><b>53 120</b><span>целевых организаций в РБ</span></div>
+          <div class="figure hl"><b>1 440</b><span>в Витебске — пилот</span></div>
+          <div class="figure"><b>240 BYN</b><span>средний чек в год</span></div>
+        </div>
+        <div class="qr-mini">
+          <div class="qrbox"></div>
+          <div><small>Сайт проекта</small><b>glcskl.github.io/eko-norma</b></div>
+        </div>
+        <div class="contact-list">
+          <a href="https://t.me/glebentired" target="_blank" rel="noopener"><em>Telegram</em><b>@glebentired</b></a>
+          <a href="https://github.com/glcskl/eko-norma" target="_blank" rel="noopener"><em>Код</em><b>github.com/glcskl/eko-norma</b></a>
+        </div>
       </div>
     </div>
   </div>
@@ -547,8 +715,8 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
   <svg class="leaf-deco bottom" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M88 10C44 10 16 34 16 66c0 13 10 24 24 24 32 0 52-28 52-66 0-6-2-10-4-14z"/><path d="M8 92c8-28 26-46 56-58"/><path d="M30 76c8-14 18-24 32-32M46 88c4-16 12-28 24-38"/></svg>
   <div class="inner" style="align-items:center;text-align:center">
     <span class="kicker rv"><i></i> 11 / Финал</span>
-    <h1 class="rv" style="--d:.08s">Готовы <em>к проверке?</em></h1>
-    <p class="lead rv" style="--d:.14s;margin-inline:auto">Первая проверка — бесплатно. Первый штраф — нет. Отсканируйте код и откройте сайт проекта.</p>
+    <h1 class="rv" style="--d:.08s">Проверка <em>за 30 секунд</em></h1>
+    <p class="lead rv" style="--d:.14s;margin-inline:auto">Демо на сайте: отметьте 5 пунктов и получите индекс готовности — без регистрации и без сохранения данных.</p>
     <div class="qr-final rv" style="--d:.2s">
       <div class="qrbox"></div>
       <div class="linkline" style="justify-content:center"><span class="box">https://glcskl.github.io/eko-norma/index.html</span></div>
@@ -615,7 +783,7 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
 """
 
 with open(OUT, "w", encoding="utf-8") as f:
-    f.write(HTML.replace("__VARS__", VARS))
+    f.write(HTML.replace("__VARS__", VARS).replace("__MAP__", MAP))
 
 print("SAVED:", OUT)
 print("SIZE: %.2f MB" % (os.path.getsize(OUT) / 1048576))

@@ -101,6 +101,10 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
 .money{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .money b{font-size:clamp(1.7rem,3vw,2.6rem);font-weight:800;letter-spacing:-.05em;color:var(--forest)}
 .money span{font-size:.75rem;color:var(--muted)}
+.bignum{font-size:clamp(1.9rem,3.4vw,3rem);font-weight:800;letter-spacing:-.06em;line-height:.95;
+  color:var(--forest);font-variant-numeric:tabular-nums;margin-top:12px}
+.bignum small{font-size:.34em;letter-spacing:-.01em;color:var(--muted);font-weight:700;margin-left:6px}
+.bignum::after{content:'';display:block;width:38px;height:3px;border-radius:2px;background:var(--green);margin-top:12px}
 
 /* ---------- декорации ---------- */
 .leaf-deco{position:absolute;z-index:0;width:min(38vw,520px);color:var(--sage);opacity:.3;
@@ -191,6 +195,38 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
 .linkline .box{border:1px solid var(--line);border-radius:100px;padding:7px 14px;background:rgba(255,255,255,.7)}
 .dark .linkline .box{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
 
+/* ---------- карта и контакты ---------- */
+.map-panel{position:relative;border-radius:18px;overflow:hidden;min-height:0;
+  border:1px solid rgba(255,255,255,.14);background:linear-gradient(155deg,#0b241c,#123a2e);
+  box-shadow:0 16px 40px rgba(11,36,28,.18)}
+.geo-map{width:100%;height:100%;display:block}
+.map-panel::after{content:'Оценочная визуализация по данным Белстат и модели проекта';
+  position:absolute;left:16px;bottom:10px;font-size:.58rem;color:rgba(232,243,236,.55)}
+.contact-grid{display:grid;grid-template-columns:1.55fr .8fr;gap:clamp(12px,2vw,24px);
+  align-items:stretch;min-height:0;flex:1}
+.contact-side{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0}
+.figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.figure{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(8px,1.2vw,14px)}
+.figure b{display:block;font-size:clamp(1rem,1.8vw,1.55rem);font-weight:800;letter-spacing:-.055em;
+  line-height:1;color:var(--forest);font-variant-numeric:tabular-nums}
+.figure span{display:block;margin-top:6px;font-size:.57rem;color:var(--muted);line-height:1.35}
+.figure.hl{background:var(--mint);border-color:var(--sage)}
+.qr-mini{display:flex;align-items:center;gap:clamp(10px,1.6vw,18px);background:var(--paper);
+  border:1px solid var(--line);border-radius:16px;padding:clamp(8px,1.2vw,14px);min-width:0}
+.qr-mini .qrbox{width:clamp(76px,11vh,122px);height:clamp(76px,11vh,122px);border-radius:12px}
+.qr-mini small{display:block;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;
+  font-weight:800;color:var(--green-dark)}
+.qr-mini b{display:block;font-size:clamp(.7rem,1vw,.86rem);color:var(--forest);margin-top:5px;
+  overflow-wrap:anywhere;line-height:1.35}
+.contact-list{display:grid;gap:8px}
+.contact-list a,.contact-list span{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 13px;border:1px solid var(--line);border-radius:12px;background:var(--paper);
+  font-size:clamp(.66rem,.9vw,.78rem);color:var(--ink);text-decoration:none}
+.contact-list b{font-weight:800;color:var(--forest)}
+.contact-list em{font-style:normal;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);font-weight:800}
+.dark .contact-list a,.dark .contact-list span{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+
 /* ---------- навигация ---------- */
 .topbar{position:fixed;z-index:60;top:14px;left:var(--side);right:var(--side);display:flex;
   align-items:center;justify-content:space-between;pointer-events:none}
@@ -217,6 +253,9 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
   .hero-split{grid-template-columns:1fr;gap:16px}
   .hero-split .mock-window{max-width:440px}
   .leaf-deco{width:60vw;opacity:.18}
+  .contact-grid{grid-template-columns:1fr;gap:10px}
+  .map-panel{min-height:min(42vh,320px)}
+  .contact-side{gap:8px}
   .hint{display:none}
 }
 @media(max-width:720px){
@@ -286,9 +325,9 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
       <h2>Экология — это не только про природу.<br><em>Это про штрафы и бумажную волокиту</em></h2>
       <p class="lead">Малый бизнес обязан вести учёт отходов, но делает это так, словно живёт в 2005 году.</p></div>
     <div class="grid g3 rv" style="--d:.14s">
-      <div class="card red"><div class="ico">§</div><h3>Жёсткий контроль</h3><p>Ст. 16.44 КоАП РБ: до 30 БВ для должностных лиц, до 100 БВ для ИП и до 500 БВ для юрлиц — до 22 500 BYN. За грубые нарушения — приостановка работы.</p><span class="tag">Главный страх: нет журнала в момент проверки</span></div>
-      <div class="card amber"><div class="ico">▤</div><h3>Бумажный учёт</h3><p>ПОД-9 и ПОД-10, паспорта, договоры и акты живут в папках и разрозненных Excel. Данные дублируются, версии расходятся, историю не восстановить.</p><span class="tag">Проверка = ночь на переписывание</span></div>
-      <div class="card blue"><div class="ico">↻</div><h3>Текучесть ответственных</h3><p>Штатного эколога в малой организации нет: обязанности висят на бухгалтере или завхозе. После увольнения знания теряются, новичок разбирается неделями.</p><span class="tag">Онбординг за 1 день вместо недель</span></div>
+      <div class="card red"><div class="ico">01</div><h3>Жёсткий контроль</h3><p>Ст. 16.44 КоАП РБ: до 30 БВ для должностных лиц, до 100 БВ для ИП и до 500 БВ для юрлиц — до 22 500 BYN. За грубые нарушения — приостановка работы.</p><span class="tag">Главный страх: нет журнала в момент проверки</span></div>
+      <div class="card amber"><div class="ico">02</div><h3>Бумажный учёт</h3><p>ПОД-9 и ПОД-10, паспорта, договоры и акты живут в папках и разрозненных Excel. Данные дублируются, версии расходятся, историю не восстановить.</p><span class="tag">Проверка = ночь на переписывание</span></div>
+      <div class="card blue"><div class="ico">03</div><h3>Текучесть ответственных</h3><p>Штатного эколога в малой организации нет: обязанности висят на бухгалтере или завхозе. После увольнения знания теряются, новичок разбирается неделями.</p><span class="tag">Онбординг за 1 день вместо недель</span></div>
     </div>
     <div class="stats rv" style="--d:.22s;margin-top:clamp(12px,2vh,22px)">
       <div class="stat"><strong>135 000</strong><span>организаций МСБ в РБ</span></div>
@@ -324,8 +363,8 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
       <h2>Портрет потребителя: <em>малый бизнес, у которого есть отходы и инспектор</em></h2>
       <p class="lead">Владелец или главный бухгалтер организации на 1–10 площадок. Штатного эколога нет, а требования законодательства и штраф за нарушение — реальные.</p></div>
     <div class="grid g2 rv" style="--d:.12s">
-      <div class="card" style="display:flex;gap:18px;align-items:flex-start"><div class="ico" style="flex:0 0 34px">👤</div><div><h3>Кто принимает решение</h3><p>Владелец МСБ, главный бухгалтер или ответственный за экологию. Боится штрафа по ст. 16.44 КоАП и хочет видеть готовность к проверке за 30 секунд.</p><span class="tag">Без ИТ-отдела · запуск за 1 день · 240 BYN/год</span></div></div>
-      <div class="card"><div class="ico">◫</div><h3>Ключевые сегменты</h3><p>Производство и мастерские · общепит и кофе-пойнты · торговля и склады · автосервисы и СТО. У всех — учётные отходы, договор с перевозчиком и сезонные проверки.</p><span class="tag">Пилот — Витебск, затем областные центры</span></div>
+      <div class="card" style="display:flex;gap:18px;align-items:flex-start"><div class="ico" style="flex:0 0 34px">01</div><div><h3>Кто принимает решение</h3><p>Владелец МСБ, главный бухгалтер или ответственный за экологию. Боится штрафа по ст. 16.44 КоАП и хочет видеть готовность к проверке за 30 секунд.</p><span class="tag">Без ИТ-отдела · запуск за 1 день · 240 BYN/год</span></div></div>
+      <div class="card"><div class="ico">02</div><h3>Ключевые сегменты</h3><p>Производство и мастерские · общепит и кофе-пойнты · торговля и склады · автосервисы и СТО. У всех — учётные отходы, договор с перевозчиком и сезонные проверки.</p><span class="tag">Пилот — Витебск, затем областные центры</span></div>
     </div>
     <div class="stats rv" style="--d:.2s;margin-top:clamp(12px,2vh,22px)">
       <div class="stat"><strong>53 120</strong><span>целевых организаций (SAM-база)</span></div>
@@ -359,10 +398,10 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
       <h2>Конкурентное преимущество: <em>готовность к проверке как сервис</em></h2>
       <p class="lead">Не ещё один журнал, а понятный цифровой процесс с измеримым результатом — одной цифрой индекса готовности.</p></div>
     <div class="grid g2 rv" style="--d:.12s">
-      <div class="card"><div class="ico">✦</div><h3>Локализация под РБ из коробки</h3><p>ПОД-9/10, классификатор отходов, Постановление № 31 и требования Минприроды учтены в продукте.</p></div>
-      <div class="card"><div class="ico">30"</div><h3>Индекс готовности за 30 секунд</h3><p>Без регистрации: демонстрационный чек-лист показывает риск и список первоочередных шагов.</p></div>
-      <div class="card"><div class="ico">1</div><h3>Старт за один день</h3><p>Регистрация, инвентаризация и первый учёт без ИТ-отдела и долгих внедрений.</p></div>
-      <div class="card"><div class="ico">BYN</div><h3>Своя валюта и документы</h3><p>Подписка в белорусских рублях, закрывающие документы для налоговой, обновление базы при изменении законодательства.</p></div>
+      <div class="card"><div class="ico">01</div><h3>Локализация под РБ из коробки</h3><p>ПОД-9/10, классификатор отходов, Постановление № 31 и требования Минприроды учтены в продукте.</p></div>
+      <div class="card"><div class="ico">02</div><h3>Индекс готовности за 30 секунд</h3><p>Без регистрации: демонстрационный чек-лист показывает риск и список первоочередных шагов.</p></div>
+      <div class="card"><div class="ico">03</div><h3>Старт за один день</h3><p>Регистрация, инвентаризация и первый учёт без ИТ-отдела и долгих внедрений.</p></div>
+      <div class="card"><div class="ico">04</div><h3>Своя валюта и документы</h3><p>Подписка в белорусских рублях, закрывающие документы для налоговой, обновление базы при изменении законодательства.</p></div>
     </div>
     <div class="grid g3 rv" style="--d:.2s;margin-top:clamp(12px,2vh,22px)">
       <div class="stat"><strong>240 BYN</strong><span>годовый чек для микро-бизнеса</span></div>
@@ -379,9 +418,9 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
       <h2>Ёмкость рынка: <em>TAM → SAM → SOM</em></h2>
       <p class="lead">Оценка по модели B2B SaaS. Средний чек — 240 BYN в год для одного заведения.</p></div>
     <div class="grid g3 rv" style="--d:.12s">
-      <div class="card"><div class="ico">TAM</div><h3>Общий рынок</h3><div class="money"><b>32,4 млн</b><span>BYN / год</span></div><p style="margin-top:10px">135 000 организаций МСБ × 240 BYN. С учётом ИП верхняя граница — свыше 81 млн BYN.</p></div>
-      <div class="card"><div class="ico">SAM</div><h3>Доступный рынок</h3><div class="money"><b>12,75 млн</b><span>BYN / год</span></div><p style="margin-top:10px">53 120 малых организаций, образующих учётные отходы. Крупные игроки и госсектор исключены.</p></div>
-      <div class="card" style="background:var(--mint);border-color:var(--sage)"><div class="ico">SOM</div><h3>Цель на 3 года</h3><div class="money"><b>383 тыс.</b><span>BYN / год</span></div><p style="margin-top:10px">Консервативные 3% от SAM: около 1 594 клиента × 240 BYN (~118 тыс. USD).</p></div>
+      <div class="card"><div class="ico">TAM</div><h3>Общий рынок</h3><div class="bignum">32,4<small>млн BYN / год</small></div><p style="margin-top:10px">135 000 организаций МСБ × 240 BYN. С учётом ИП верхняя граница — свыше 81 млн BYN.</p></div>
+      <div class="card"><div class="ico">SAM</div><h3>Доступный рынок</h3><div class="bignum">12,75<small>млн BYN / год</small></div><p style="margin-top:10px">53 120 малых организаций, образующих учётные отходы. Крупные игроки и госсектор исключены.</p></div>
+      <div class="card" style="background:var(--mint);border-color:var(--sage)"><div class="ico">SOM</div><h3>Цель на 3 года</h3><div class="bignum">383<small>тыс. BYN / год</small></div><p style="margin-top:10px">Консервативные 3% от SAM: около 1 594 клиента × 240 BYN (~118 тыс. USD).</p></div>
     </div>
     <div class="card rv" style="--d:.2s;margin-top:clamp(12px,2vh,22px);display:flex;gap:clamp(14px,3vw,42px);flex-wrap:wrap;align-items:center;justify-content:space-between">
       <div><h3>Региональный пилот · Витебск</h3><p>54 493 субъекта МСП в области, 9 005 юрлиц. Допущение: 40% юрлиц в областном центре и 40% из них образуют учётные отходы.</p></div>
@@ -397,8 +436,8 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
       <h2>Сколько нужно ресурсов — <em>денег и времени</em></h2>
       <p class="lead">Небольшой чек, обязательный спрос и масштабируемая подписка. Раунд рассчитан на запуск MVP и пилот в Витебске с выходом в 2 региона.</p></div>
     <div class="grid g2 rv" style="--d:.12s">
-      <div class="card"><div class="ico">₽</div><h3>Деньги: раунд 45 000 BYN</h3><p>~13 500 USD, pre-seed на 6–9 месяцев. Разработка — 45% (20 250 BYN), маркетинг — 25% (11 250), методология и юридическая база — 15% (6 750), операционные — 15% (6 750).</p><span class="tag">Цель: MVP + пилот, 120+ платящих клиентов</span></div>
-      <div class="card"><div class="ico">◷</div><h3>Время: от идеи до Scale</h3><p>Месяцы 1–3 — MVP и 10–15 пилотов в Витебске. 4–6 — V1.0, автоакты и экспорт в 1С, 80+ клиентов. 7–12+ — ИИ-ассистент, маркетплейс, выход в другие регионы, 300+ клиентов.</p><span class="tag">Первая ценность клиента — за 1 день</span></div>
+      <div class="card"><div class="ico">01</div><h3>Деньги: раунд 45 000 BYN</h3><p>~13 500 USD, pre-seed на 6–9 месяцев. Разработка — 45% (20 250 BYN), маркетинг — 25% (11 250), методология и юридическая база — 15% (6 750), операционные — 15% (6 750).</p><span class="tag">Цель: MVP + пилот, 120+ платящих клиентов</span></div>
+      <div class="card"><div class="ico">02</div><h3>Время: от идеи до Scale</h3><p>Месяцы 1–3 — MVP и 10–15 пилотов в Витебске. 4–6 — V1.0, автоакты и экспорт в 1С, 80+ клиентов. 7–12+ — ИИ-ассистент, маркетплейс, выход в другие регионы, 300+ клиентов.</p><span class="tag">Первая ценность клиента — за 1 день</span></div>
     </div>
     <div class="stats rv" style="--d:.2s;margin-top:clamp(12px,2vh,22px)">
       <div class="stat"><strong>240 / 540</strong><span>BYN в год: «Микро» / «Бизнес»</span></div>
@@ -426,30 +465,324 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
         <div><h3>Христич Даниил Андреевич</h3><div class="role">Маркетолог · CustDev</div><p>Профильная сфера: маркетинг и исследование аудитории в учебных и хакатон-проектах Space University.</p><p class="focus">В проекте: позиционирование, каналы привлечения, коммуникация с МСБ.</p></div>
       </div>
     </div>
-    <div class="card rv" style="--d:.2s;margin-top:clamp(12px,2vh,22px)">
-      <h3>Миссия команды</h3><p>Сделать экологический комплаенс простым для малого бизнеса: без штрафов, авралов и ручной рутины. Требования Минприроды превращаются в понятный цифровой процесс.</p>
+    <div class="chips rv" style="--d:.2s;margin-top:clamp(12px,2vh,22px)">
+      <span class="chip">Учебный проект ЛЭС · 2026</span>
+      <span class="chip">Пилот: Витебск → область</span>
+      <span class="chip">ПОД-9/10 · Постановление № 31</span>
     </div>
   </div>
 </section>
 
-<!-- 10 · КОНТАКТЫ ПРОЕКТА -->
+<!-- 10 · ГЕОГРАФИЯ И КОНТАКТЫ -->
 <section class="slide">
   <div class="inner">
-    <div class="head rv"><span class="kicker"><i></i> 10 / Контакты проекта</span>
-      <h2>Связаться с командой <em>и открыть сайт проекта</em></h2>
-      <p class="lead">Наведите камеру на QR-код — откроется сайт ЭкоНорма BY с демо-проверкой готовности к проверке.</p></div>
-    <div class="grid g2 rv" style="--d:.12s;align-items:center">
-      <div class="qr-wrap"><div class="qrbox"></div><div>
-        <h3 style="color:var(--forest);font-size:clamp(1rem,1.5vw,1.25rem)">Сайт веб-презентации и продукта</h3>
-        <p style="font-size:.8rem;color:var(--muted);margin-top:8px;line-height:1.6">Полная версия: карта спроса, демо «Готовы ли вы к проверке?», тарифы, рынок, прогноз и инвестиции.</p>
-        <div class="linkline"><span class="box">glcskl.github.io/eko-norma</span></div>
-      </div></div>
-      <div class="card"><div class="ico">↗</div><h3>Каналы связи</h3>
-        <p>Сайт проекта — <b>glcskl.github.io/eko-norma/index.html</b></p>
-        <p style="margin-top:10px">Репозиторий — <b>github.com/glcskl/eko-norma</b></p>
-        <p style="margin-top:10px">Telegram — <b>@glebentired</b> (Глеб Токарь)</p>
-        <p style="margin-top:10px">На сайте есть форма заявки: покажем прототип кабинета и посчитаем экономию времени и денег.</p>
-        <span class="tag">Первая проверка — бесплатно</span>
+    <div class="head rv"><span class="kicker"><i></i> 10 / География и контакты</span>
+      <h2>Витебск — пилот, <em>дальше — область</em></h2>
+      <p class="lead">Плотность целевых организаций по городам Беларуси из модели проекта.</p></div>
+    <div class="contact-grid rv" style="--d:.12s">
+      <div class="map-panel"><svg class="geo-map" viewBox="0 0 640 400" role="img" aria-label="Карта плотности целевых организаций по Беларуси">
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="rgba(255,255,255,.045)" stroke-width="1"/></pattern></defs>
+<rect width="640" height="400" fill="url(#grid)"/>
+<polygon points="54.8,183.8 112.2,184.2 176.6,159.0 190.4,121.2 239.1,99.8 233.5,69.8 269.7,58.6 333.5,32.8 396.0,49.5 404.4,66.2 435.6,58.2 493.7,74.1 499.5,105.5 486.8,123.6 524.0,167.4 548.2,179.6 544.6,191.7 584.6,203.5 601.7,221.3 578.6,236.0 530.7,233.6 519.3,239.9 533.2,262.1 547.8,305.0 496.8,308.9 478.5,323.6 474.7,357.3 451.1,350.8 397.5,354.0 381.9,338.4 359.7,350.1 337.3,340.4 290.5,339.1 224.3,323.0 164.3,317.7 118.2,319.2 85.7,337.4 57.3,340.0 56.2,310.2 37.8,279.2 73.5,265.5 73.8,238.8 57.3,213.4 54.8,183.8" fill="#103428" stroke="#3c7a5b" stroke-width="1.5"/>
+<polygon points="287.1,176.3 287.1,183.9 280.5,187.7 274.0,183.9 274.0,176.3 280.5,172.5" fill="#061b14" opacity=".35"/>
+<polygon points="287.1,173.8 287.1,181.4 280.5,185.2 274.0,181.4 274.0,173.8 280.5,170.0" fill="#6fb98a" opacity="0.82" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="287.1,190.2 287.1,197.8 280.5,201.6 274.0,197.8 274.0,190.2 280.5,186.4" fill="#061b14" opacity=".35"/>
+<polygon points="287.1,187.7 287.1,195.3 280.5,199.1 274.0,195.3 274.0,187.7 280.5,183.9" fill="#6fb98a" opacity="0.82" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="303.4,169.4 303.4,177.0 296.8,180.8 290.2,177.0 290.2,169.4 296.8,165.6" fill="#061b14" opacity=".35"/>
+<polygon points="303.4,166.9 303.4,174.5 296.8,178.3 290.2,174.5 290.2,166.9 296.8,163.1" fill="#6fb98a" opacity="0.82" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="303.4,183.3 303.4,190.9 296.8,194.7 290.2,190.9 290.2,183.3 296.8,179.5" fill="#061b14" opacity=".35"/>
+<polygon points="303.4,180.8 303.4,188.4 296.8,192.2 290.2,188.4 290.2,180.8 296.8,177.0" fill="#6fb98a" opacity="0.82" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="303.4,197.2 303.4,204.8 296.8,208.6 290.2,204.8 290.2,197.2 296.8,193.4" fill="#061b14" opacity=".35"/>
+<polygon points="303.4,194.7 303.4,202.3 296.8,206.1 290.2,202.3 290.2,194.7 296.8,190.9" fill="#6fb98a" opacity="0.82" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="319.6,176.3 319.6,183.9 313.0,187.7 306.4,183.9 306.4,176.3 313.0,172.5" fill="#061b14" opacity=".35"/>
+<polygon points="319.6,173.8 319.6,181.4 313.0,185.2 306.4,181.4 306.4,173.8 313.0,170.0" fill="#6fb98a" opacity="0.82" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="319.6,190.2 319.6,197.8 313.0,201.6 306.4,197.8 306.4,190.2 313.0,186.4" fill="#061b14" opacity=".35"/>
+<polygon points="319.6,187.7 319.6,195.3 313.0,199.1 306.4,195.3 306.4,187.7 313.0,183.9" fill="#6fb98a" opacity="0.82" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="446.2,92.2 446.2,98.2 441.0,101.3 435.7,98.2 435.7,92.2 441.0,89.1" fill="#061b14" opacity=".35"/>
+<polygon points="446.2,89.7 446.2,95.7 441.0,98.8 435.7,95.7 435.7,89.7 441.0,86.6" fill="#e5b35c" opacity="0.40" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="446.2,103.3 446.2,109.3 441.0,112.4 435.7,109.3 435.7,103.3 441.0,100.2" fill="#061b14" opacity=".35"/>
+<polygon points="446.2,100.8 446.2,106.8 441.0,109.9 435.7,106.8 435.7,100.8 441.0,97.7" fill="#e5b35c" opacity="0.40" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="459.2,86.6 459.2,92.7 453.9,95.7 448.7,92.7 448.7,86.6 453.9,83.6" fill="#061b14" opacity=".35"/>
+<polygon points="459.2,84.1 459.2,90.2 453.9,93.2 448.7,90.2 448.7,84.1 453.9,81.1" fill="#e5b35c" opacity="0.40" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="459.2,97.7 459.2,103.8 453.9,106.8 448.7,103.8 448.7,97.7 453.9,94.7" fill="#061b14" opacity=".35"/>
+<polygon points="459.2,95.2 459.2,101.3 453.9,104.3 448.7,101.3 448.7,95.2 453.9,92.2" fill="#e5b35c" opacity="0.40" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="459.2,108.8 459.2,114.9 453.9,117.9 448.7,114.9 448.7,108.8 453.9,105.8" fill="#061b14" opacity=".35"/>
+<polygon points="459.2,106.3 459.2,112.4 453.9,115.4 448.7,112.4 448.7,106.3 453.9,103.3" fill="#e5b35c" opacity="0.40" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="472.1,92.2 472.1,98.2 466.9,101.3 461.6,98.2 461.6,92.2 466.9,89.1" fill="#061b14" opacity=".35"/>
+<polygon points="472.1,89.7 472.1,95.7 466.9,98.8 461.6,95.7 461.6,89.7 466.9,86.6" fill="#e5b35c" opacity="0.40" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="472.1,103.3 472.1,109.3 466.9,112.4 461.6,109.3 461.6,103.3 466.9,100.2" fill="#061b14" opacity=".35"/>
+<polygon points="472.1,100.8 472.1,106.8 466.9,109.9 461.6,106.8 461.6,100.8 466.9,97.7" fill="#e5b35c" opacity="0.40" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="491.9,276.5 491.9,282.7 486.6,285.7 481.3,282.7 481.3,276.5 486.6,273.5" fill="#061b14" opacity=".35"/>
+<polygon points="491.9,274.0 491.9,280.2 486.6,283.2 481.3,280.2 481.3,274.0 486.6,271.0" fill="#6fb98a" opacity="0.42" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="491.9,287.7 491.9,293.9 486.6,296.9 481.3,293.9 481.3,287.7 486.6,284.7" fill="#061b14" opacity=".35"/>
+<polygon points="491.9,285.2 491.9,291.4 486.6,294.4 481.3,291.4 481.3,285.2 486.6,282.2" fill="#6fb98a" opacity="0.42" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="505.0,270.9 505.0,277.1 499.7,280.1 494.4,277.1 494.4,270.9 499.7,267.9" fill="#061b14" opacity=".35"/>
+<polygon points="505.0,268.4 505.0,274.6 499.7,277.6 494.4,274.6 494.4,268.4 499.7,265.4" fill="#6fb98a" opacity="0.42" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="505.0,282.1 505.0,288.3 499.7,291.3 494.4,288.3 494.4,282.1 499.7,279.1" fill="#061b14" opacity=".35"/>
+<polygon points="505.0,279.6 505.0,285.8 499.7,288.8 494.4,285.8 494.4,279.6 499.7,276.6" fill="#6fb98a" opacity="0.42" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="505.0,293.3 505.0,299.5 499.7,302.5 494.4,299.5 494.4,293.3 499.7,290.3" fill="#061b14" opacity=".35"/>
+<polygon points="505.0,290.8 505.0,297.0 499.7,300.0 494.4,297.0 494.4,290.8 499.7,287.8" fill="#6fb98a" opacity="0.42" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="518.1,276.5 518.1,282.7 512.8,285.7 507.5,282.7 507.5,276.5 512.8,273.5" fill="#061b14" opacity=".35"/>
+<polygon points="518.1,274.0 518.1,280.2 512.8,283.2 507.5,280.2 507.5,274.0 512.8,271.0" fill="#6fb98a" opacity="0.42" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="518.1,287.7 518.1,293.9 512.8,296.9 507.5,293.9 507.5,287.7 512.8,284.7" fill="#061b14" opacity=".35"/>
+<polygon points="518.1,285.2 518.1,291.4 512.8,294.4 507.5,291.4 507.5,285.2 512.8,282.2" fill="#6fb98a" opacity="0.42" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="61.9,299.1 61.9,305.2 56.6,308.3 51.3,305.2 51.3,299.1 56.6,296.1" fill="#061b14" opacity=".35"/>
+<polygon points="61.9,296.6 61.9,302.7 56.6,305.8 51.3,302.7 51.3,296.6 56.6,293.6" fill="#4c9a70" opacity="0.41" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="61.9,310.3 61.9,316.4 56.6,319.4 51.3,316.4 51.3,310.3 56.6,307.2" fill="#061b14" opacity=".35"/>
+<polygon points="61.9,307.8 61.9,313.9 56.6,316.9 51.3,313.9 51.3,307.8 56.6,304.7" fill="#4c9a70" opacity="0.41" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="74.9,293.5 74.9,299.6 69.6,302.7 64.3,299.6 64.3,293.5 69.6,290.5" fill="#061b14" opacity=".35"/>
+<polygon points="74.9,291.0 74.9,297.1 69.6,300.2 64.3,297.1 64.3,291.0 69.6,288.0" fill="#4c9a70" opacity="0.41" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="74.9,304.7 74.9,310.8 69.6,313.8 64.3,310.8 64.3,304.7 69.6,301.6" fill="#061b14" opacity=".35"/>
+<polygon points="74.9,302.2 74.9,308.3 69.6,311.3 64.3,308.3 64.3,302.2 69.6,299.1" fill="#4c9a70" opacity="0.41" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="74.9,315.8 74.9,321.9 69.6,325.0 64.3,321.9 64.3,315.8 69.6,312.8" fill="#061b14" opacity=".35"/>
+<polygon points="74.9,313.3 74.9,319.4 69.6,322.5 64.3,319.4 64.3,313.3 69.6,310.3" fill="#4c9a70" opacity="0.41" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="87.9,299.1 87.9,305.2 82.6,308.3 77.3,305.2 77.3,299.1 82.6,296.1" fill="#061b14" opacity=".35"/>
+<polygon points="87.9,296.6 87.9,302.7 82.6,305.8 77.3,302.7 77.3,296.6 82.6,293.6" fill="#4c9a70" opacity="0.41" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="87.9,310.3 87.9,316.4 82.6,319.4 77.3,316.4 77.3,310.3 82.6,307.2" fill="#061b14" opacity=".35"/>
+<polygon points="87.9,307.8 87.9,313.9 82.6,316.9 77.3,313.9 77.3,307.8 82.6,304.7" fill="#4c9a70" opacity="0.41" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="66.6,194.0 66.6,200.0 61.4,203.1 56.1,200.0 56.1,194.0 61.4,191.0" fill="#061b14" opacity=".35"/>
+<polygon points="66.6,191.5 66.6,197.5 61.4,200.6 56.1,197.5 56.1,191.5 61.4,188.5" fill="#4c9a70" opacity="0.40" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="66.6,205.1 66.6,211.1 61.4,214.1 56.1,211.1 56.1,205.1 61.4,202.0" fill="#061b14" opacity=".35"/>
+<polygon points="66.6,202.6 66.6,208.6 61.4,211.6 56.1,208.6 56.1,202.6 61.4,199.5" fill="#4c9a70" opacity="0.40" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="79.5,188.5 79.5,194.5 74.3,197.5 69.1,194.5 69.1,188.5 74.3,185.4" fill="#061b14" opacity=".35"/>
+<polygon points="79.5,186.0 79.5,192.0 74.3,195.0 69.1,192.0 69.1,186.0 74.3,182.9" fill="#4c9a70" opacity="0.40" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="79.5,199.5 79.5,205.6 74.3,208.6 69.1,205.6 69.1,199.5 74.3,196.5" fill="#061b14" opacity=".35"/>
+<polygon points="79.5,197.0 79.5,203.1 74.3,206.1 69.1,203.1 69.1,197.0 74.3,194.0" fill="#4c9a70" opacity="0.40" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="79.5,210.6 79.5,216.6 74.3,219.7 69.1,216.6 69.1,210.6 74.3,207.6" fill="#061b14" opacity=".35"/>
+<polygon points="79.5,208.1 79.5,214.1 74.3,217.2 69.1,214.1 69.1,208.1 74.3,205.1" fill="#4c9a70" opacity="0.40" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="92.4,194.0 92.4,200.0 87.2,203.1 82.0,200.0 82.0,194.0 87.2,191.0" fill="#061b14" opacity=".35"/>
+<polygon points="92.4,191.5 92.4,197.5 87.2,200.6 82.0,197.5 82.0,191.5 87.2,188.5" fill="#4c9a70" opacity="0.40" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="92.4,205.1 92.4,211.1 87.2,214.1 82.0,211.1 82.0,205.1 87.2,202.0" fill="#061b14" opacity=".35"/>
+<polygon points="92.4,202.6 92.4,208.6 87.2,211.6 82.0,208.6 82.0,202.6 87.2,199.5" fill="#4c9a70" opacity="0.40" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="453.9,178.7 453.9,184.7 448.6,187.8 443.4,184.7 443.4,178.7 448.6,175.7" fill="#061b14" opacity=".35"/>
+<polygon points="453.9,176.2 453.9,182.2 448.6,185.3 443.4,182.2 443.4,176.2 448.6,173.2" fill="#6fb98a" opacity="0.39" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="453.9,189.7 453.9,195.8 448.6,198.8 443.4,195.8 443.4,189.7 448.6,186.7" fill="#061b14" opacity=".35"/>
+<polygon points="453.9,187.2 453.9,193.3 448.6,196.3 443.4,193.3 443.4,187.2 448.6,184.2" fill="#6fb98a" opacity="0.39" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="466.7,173.2 466.7,179.2 461.5,182.2 456.3,179.2 456.3,173.2 461.5,170.2" fill="#061b14" opacity=".35"/>
+<polygon points="466.7,170.7 466.7,176.7 461.5,179.7 456.3,176.7 456.3,170.7 461.5,167.7" fill="#6fb98a" opacity="0.39" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="466.7,184.2 466.7,190.3 461.5,193.3 456.3,190.3 456.3,184.2 461.5,181.2" fill="#061b14" opacity=".35"/>
+<polygon points="466.7,181.7 466.7,187.8 461.5,190.8 456.3,187.8 456.3,181.7 461.5,178.7" fill="#6fb98a" opacity="0.39" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="466.7,195.3 466.7,201.3 461.5,204.3 456.3,201.3 456.3,195.3 461.5,192.2" fill="#061b14" opacity=".35"/>
+<polygon points="466.7,192.8 466.7,198.8 461.5,201.8 456.3,198.8 456.3,192.8 461.5,189.7" fill="#6fb98a" opacity="0.39" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="479.6,178.7 479.6,184.7 474.4,187.8 469.2,184.7 469.2,178.7 474.4,175.7" fill="#061b14" opacity=".35"/>
+<polygon points="479.6,176.2 479.6,182.2 474.4,185.3 469.2,182.2 469.2,176.2 474.4,173.2" fill="#6fb98a" opacity="0.39" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="479.6,189.7 479.6,195.8 474.4,198.8 469.2,195.8 469.2,189.7 474.4,186.7" fill="#061b14" opacity=".35"/>
+<polygon points="479.6,187.2 479.6,193.3 474.4,196.3 469.2,193.3 469.2,187.2 474.4,184.2" fill="#6fb98a" opacity="0.39" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="459.7,137.9 459.7,143.8 454.6,146.7 449.6,143.8 449.6,137.9 454.6,135.0" fill="#061b14" opacity=".35"/>
+<polygon points="459.7,135.4 459.7,141.3 454.6,144.2 449.6,141.3 449.6,135.4 454.6,132.5" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="459.7,148.6 459.7,154.4 454.6,157.3 449.6,154.4 449.6,148.6 454.6,145.7" fill="#061b14" opacity=".35"/>
+<polygon points="459.7,146.1 459.7,151.9 454.6,154.8 449.6,151.9 449.6,146.1 454.6,143.2" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="472.1,132.6 472.1,138.4 467.0,141.4 462.0,138.4 462.0,132.6 467.0,129.7" fill="#061b14" opacity=".35"/>
+<polygon points="472.1,130.1 472.1,135.9 467.0,138.9 462.0,135.9 462.0,130.1 467.0,127.2" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="472.1,143.3 472.1,149.1 467.0,152.0 462.0,149.1 462.0,143.3 467.0,140.4" fill="#061b14" opacity=".35"/>
+<polygon points="472.1,140.8 472.1,146.6 467.0,149.5 462.0,146.6 462.0,140.8 467.0,137.9" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="472.1,153.9 472.1,159.8 467.0,162.7 462.0,159.8 462.0,153.9 467.0,151.0" fill="#061b14" opacity=".35"/>
+<polygon points="472.1,151.4 472.1,157.3 467.0,160.2 462.0,157.3 462.0,151.4 467.0,148.5" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="484.5,137.9 484.5,143.8 479.5,146.7 474.4,143.8 474.4,137.9 479.5,135.0" fill="#061b14" opacity=".35"/>
+<polygon points="484.5,135.4 484.5,141.3 479.5,144.2 474.4,141.3 474.4,135.4 479.5,132.5" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="484.5,148.6 484.5,154.4 479.5,157.3 474.4,154.4 474.4,148.6 479.5,145.7" fill="#061b14" opacity=".35"/>
+<polygon points="484.5,146.1 484.5,151.9 479.5,154.8 474.4,151.9 474.4,146.1 479.5,143.2" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="362.3,72.6 362.3,78.4 357.2,81.3 352.2,78.4 352.2,72.6 357.2,69.7" fill="#061b14" opacity=".35"/>
+<polygon points="362.3,70.1 362.3,75.9 357.2,78.8 352.2,75.9 352.2,70.1 357.2,67.2" fill="#4c9a70" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="362.3,83.3 362.3,89.1 357.2,92.0 352.2,89.1 352.2,83.3 357.2,80.4" fill="#061b14" opacity=".35"/>
+<polygon points="362.3,80.8 362.3,86.6 357.2,89.5 352.2,86.6 352.2,80.8 357.2,77.9" fill="#4c9a70" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="374.7,67.3 374.7,73.1 369.6,76.0 364.6,73.1 364.6,67.3 369.6,64.4" fill="#061b14" opacity=".35"/>
+<polygon points="374.7,64.8 374.7,70.6 369.6,73.5 364.6,70.6 364.6,64.8 369.6,61.9" fill="#4c9a70" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="374.7,77.9 374.7,83.8 369.6,86.7 364.6,83.8 364.6,77.9 369.6,75.0" fill="#061b14" opacity=".35"/>
+<polygon points="374.7,75.4 374.7,81.3 369.6,84.2 364.6,81.3 364.6,75.4 369.6,72.5" fill="#4c9a70" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="374.7,88.6 374.7,94.4 369.6,97.3 364.6,94.4 364.6,88.6 369.6,85.7" fill="#061b14" opacity=".35"/>
+<polygon points="374.7,86.1 374.7,91.9 369.6,94.8 364.6,91.9 364.6,86.1 369.6,83.2" fill="#4c9a70" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="387.1,72.6 387.1,78.4 382.0,81.3 377.0,78.4 377.0,72.6 382.0,69.7" fill="#061b14" opacity=".35"/>
+<polygon points="387.1,70.1 387.1,75.9 382.0,78.8 377.0,75.9 377.0,70.1 382.0,67.2" fill="#4c9a70" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="387.1,83.3 387.1,89.1 382.0,92.0 377.0,89.1 377.0,83.3 382.0,80.4" fill="#061b14" opacity=".35"/>
+<polygon points="387.1,80.8 387.1,86.6 382.0,89.5 377.0,86.6 377.0,80.8 382.0,77.9" fill="#4c9a70" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="351.2,69.7 351.2,75.5 346.1,78.4 341.1,75.5 341.1,69.7 346.1,66.8" fill="#061b14" opacity=".35"/>
+<polygon points="351.2,67.2 351.2,73.0 346.1,75.9 341.1,73.0 341.1,67.2 346.1,64.3" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="351.2,80.3 351.2,86.1 346.1,89.0 341.1,86.1 341.1,80.3 346.1,77.4" fill="#061b14" opacity=".35"/>
+<polygon points="351.2,77.8 351.2,83.6 346.1,86.5 341.1,83.6 341.1,77.8 346.1,74.9" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="363.6,64.4 363.6,70.2 358.5,73.1 353.5,70.2 353.5,64.4 358.5,61.5" fill="#061b14" opacity=".35"/>
+<polygon points="363.6,61.9 363.6,67.7 358.5,70.6 353.5,67.7 353.5,61.9 358.5,59.0" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="363.6,75.0 363.6,80.8 358.5,83.7 353.5,80.8 353.5,75.0 358.5,72.1" fill="#061b14" opacity=".35"/>
+<polygon points="363.6,72.5 363.6,78.3 358.5,81.2 353.5,78.3 353.5,72.5 358.5,69.6" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="363.6,85.6 363.6,91.4 358.5,94.4 353.5,91.4 353.5,85.6 358.5,82.7" fill="#061b14" opacity=".35"/>
+<polygon points="363.6,83.1 363.6,88.9 358.5,91.9 353.5,88.9 353.5,83.1 358.5,80.2" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="376.0,69.7 376.0,75.5 370.9,78.4 365.9,75.5 365.9,69.7 370.9,66.8" fill="#061b14" opacity=".35"/>
+<polygon points="376.0,67.2 376.0,73.0 370.9,75.9 365.9,73.0 365.9,67.2 370.9,64.3" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="376.0,80.3 376.0,86.1 370.9,89.0 365.9,86.1 365.9,80.3 370.9,77.4" fill="#061b14" opacity=".35"/>
+<polygon points="376.0,77.8 376.0,83.6 370.9,86.5 365.9,83.6 365.9,77.8 370.9,74.9" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="388.1,229.8 388.1,235.6 383.0,238.6 377.9,235.6 377.9,229.8 383.0,226.8" fill="#061b14" opacity=".35"/>
+<polygon points="388.1,227.3 388.1,233.1 383.0,236.1 377.9,233.1 377.9,227.3 383.0,224.3" fill="#4c9a70" opacity="0.34" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="388.1,240.5 388.1,246.4 383.0,249.3 377.9,246.4 377.9,240.5 383.0,237.6" fill="#061b14" opacity=".35"/>
+<polygon points="388.1,238.0 388.1,243.9 383.0,246.8 377.9,243.9 377.9,238.0 383.0,235.1" fill="#4c9a70" opacity="0.34" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="400.6,224.4 400.6,230.3 395.5,233.2 390.4,230.3 390.4,224.4 395.5,221.5" fill="#061b14" opacity=".35"/>
+<polygon points="400.6,221.9 400.6,227.8 395.5,230.7 390.4,227.8 390.4,221.9 395.5,219.0" fill="#4c9a70" opacity="0.34" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="400.6,235.1 400.6,241.0 395.5,244.0 390.4,241.0 390.4,235.1 395.5,232.2" fill="#061b14" opacity=".35"/>
+<polygon points="400.6,232.6 400.6,238.5 395.5,241.5 390.4,238.5 390.4,232.6 395.5,229.7" fill="#4c9a70" opacity="0.34" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="400.6,245.9 400.6,251.8 395.5,254.7 390.4,251.8 390.4,245.9 395.5,243.0" fill="#061b14" opacity=".35"/>
+<polygon points="400.6,243.4 400.6,249.3 395.5,252.2 390.4,249.3 390.4,243.4 395.5,240.5" fill="#4c9a70" opacity="0.34" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="413.1,229.8 413.1,235.6 408.0,238.6 403.0,235.6 403.0,229.8 408.0,226.8" fill="#061b14" opacity=".35"/>
+<polygon points="413.1,227.3 413.1,233.1 408.0,236.1 403.0,233.1 403.0,227.3 408.0,224.3" fill="#4c9a70" opacity="0.34" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="413.1,240.5 413.1,246.4 408.0,249.3 403.0,246.4 403.0,240.5 408.0,237.6" fill="#061b14" opacity=".35"/>
+<polygon points="413.1,238.0 413.1,243.9 408.0,246.8 403.0,243.9 403.0,238.0 408.0,235.1" fill="#4c9a70" opacity="0.34" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="197.6,230.2 197.6,236.0 192.5,239.0 187.4,236.0 187.4,230.2 192.5,227.2" fill="#061b14" opacity=".35"/>
+<polygon points="197.6,227.7 197.6,233.5 192.5,236.5 187.4,233.5 187.4,227.7 192.5,224.7" fill="#4c9a70" opacity="0.34" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="197.6,240.9 197.6,246.8 192.5,249.7 187.4,246.8 187.4,240.9 192.5,238.0" fill="#061b14" opacity=".35"/>
+<polygon points="197.6,238.4 197.6,244.3 192.5,247.2 187.4,244.3 187.4,238.4 192.5,235.5" fill="#4c9a70" opacity="0.34" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="210.1,224.8 210.1,230.7 205.0,233.6 199.9,230.7 199.9,224.8 205.0,221.9" fill="#061b14" opacity=".35"/>
+<polygon points="210.1,222.3 210.1,228.2 205.0,231.1 199.9,228.2 199.9,222.3 205.0,219.4" fill="#4c9a70" opacity="0.34" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="210.1,235.5 210.1,241.4 205.0,244.3 199.9,241.4 199.9,235.5 205.0,232.6" fill="#061b14" opacity=".35"/>
+<polygon points="210.1,233.0 210.1,238.9 205.0,241.8 199.9,238.9 199.9,233.0 205.0,230.1" fill="#4c9a70" opacity="0.34" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="210.1,246.3 210.1,252.1 205.0,255.0 199.9,252.1 199.9,246.3 205.0,243.3" fill="#061b14" opacity=".35"/>
+<polygon points="210.1,243.8 210.1,249.6 205.0,252.5 199.9,249.6 199.9,243.8 205.0,240.8" fill="#4c9a70" opacity="0.34" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="222.6,230.2 222.6,236.0 217.5,239.0 212.4,236.0 212.4,230.2 217.5,227.2" fill="#061b14" opacity=".35"/>
+<polygon points="222.6,227.7 222.6,233.5 217.5,236.5 212.4,233.5 212.4,227.7 217.5,224.7" fill="#4c9a70" opacity="0.34" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="222.6,240.9 222.6,246.8 217.5,249.7 212.4,246.8 212.4,240.9 217.5,238.0" fill="#061b14" opacity=".35"/>
+<polygon points="222.6,238.4 222.6,244.3 217.5,247.2 212.4,244.3 212.4,238.4 217.5,235.5" fill="#4c9a70" opacity="0.34" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="202.4,297.8 202.4,303.6 197.4,306.5 192.3,303.6 192.3,297.8 197.4,294.9" fill="#061b14" opacity=".35"/>
+<polygon points="202.4,295.3 202.4,301.1 197.4,304.0 192.3,301.1 192.3,295.3 197.4,292.4" fill="#3f7b5c" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="202.4,308.5 202.4,314.3 197.4,317.2 192.3,314.3 192.3,308.5 197.4,305.5" fill="#061b14" opacity=".35"/>
+<polygon points="202.4,306.0 202.4,311.8 197.4,314.7 192.3,311.8 192.3,306.0 197.4,303.0" fill="#3f7b5c" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="214.9,292.5 214.9,298.3 209.8,301.2 204.8,298.3 204.8,292.5 209.8,289.6" fill="#061b14" opacity=".35"/>
+<polygon points="214.9,290.0 214.9,295.8 209.8,298.7 204.8,295.8 204.8,290.0 209.8,287.1" fill="#3f7b5c" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="214.9,303.1 214.9,309.0 209.8,311.9 204.8,309.0 204.8,303.1 209.8,300.2" fill="#061b14" opacity=".35"/>
+<polygon points="214.9,300.6 214.9,306.5 209.8,309.4 204.8,306.5 204.8,300.6 209.8,297.7" fill="#3f7b5c" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="214.9,313.8 214.9,319.6 209.8,322.5 204.8,319.6 204.8,313.8 209.8,310.9" fill="#061b14" opacity=".35"/>
+<polygon points="214.9,311.3 214.9,317.1 209.8,320.0 204.8,317.1 204.8,311.3 209.8,308.4" fill="#3f7b5c" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="227.3,297.8 227.3,303.6 222.3,306.5 217.2,303.6 217.2,297.8 222.3,294.9" fill="#061b14" opacity=".35"/>
+<polygon points="227.3,295.3 227.3,301.1 222.3,304.0 217.2,301.1 217.2,295.3 222.3,292.4" fill="#3f7b5c" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="227.3,308.5 227.3,314.3 222.3,317.2 217.2,314.3 217.2,308.5 222.3,305.5" fill="#061b14" opacity=".35"/>
+<polygon points="227.3,306.0 227.3,311.8 222.3,314.7 217.2,311.8 217.2,306.0 222.3,303.0" fill="#3f7b5c" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="155.4,179.7 155.4,185.5 150.3,188.5 145.3,185.5 145.3,179.7 150.3,176.8" fill="#061b14" opacity=".35"/>
+<polygon points="155.4,177.2 155.4,183.0 150.3,186.0 145.3,183.0 145.3,177.2 150.3,174.3" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="155.4,190.4 155.4,196.2 150.3,199.1 145.3,196.2 145.3,190.4 150.3,187.5" fill="#061b14" opacity=".35"/>
+<polygon points="155.4,187.9 155.4,193.7 150.3,196.6 145.3,193.7 145.3,187.9 150.3,185.0" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="167.8,174.4 167.8,180.2 162.8,183.1 157.7,180.2 157.7,174.4 162.8,171.5" fill="#061b14" opacity=".35"/>
+<polygon points="167.8,171.9 167.8,177.7 162.8,180.6 157.7,177.7 157.7,171.9 162.8,169.0" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="167.8,185.0 167.8,190.9 162.8,193.8 157.7,190.9 157.7,185.0 162.8,182.1" fill="#061b14" opacity=".35"/>
+<polygon points="167.8,182.5 167.8,188.4 162.8,191.3 157.7,188.4 157.7,182.5 162.8,179.6" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="167.8,195.7 167.8,201.5 162.8,204.4 157.7,201.5 157.7,195.7 162.8,192.8" fill="#061b14" opacity=".35"/>
+<polygon points="167.8,193.2 167.8,199.0 162.8,201.9 157.7,199.0 157.7,193.2 162.8,190.3" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="180.2,179.7 180.2,185.5 175.2,188.5 170.1,185.5 170.1,179.7 175.2,176.8" fill="#061b14" opacity=".35"/>
+<polygon points="180.2,177.2 180.2,183.0 175.2,186.0 170.1,183.0 170.1,177.2 175.2,174.3" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="180.2,190.4 180.2,196.2 175.2,199.1 170.1,196.2 170.1,190.4 175.2,187.5" fill="#061b14" opacity=".35"/>
+<polygon points="180.2,187.9 180.2,193.7 175.2,196.6 170.1,193.7 170.1,187.9 175.2,185.0" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="288.4,253.2 288.4,259.1 283.3,262.0 278.3,259.1 278.3,253.2 283.3,250.3" fill="#061b14" opacity=".35"/>
+<polygon points="288.4,250.7 288.4,256.6 283.3,259.5 278.3,256.6 278.3,250.7 283.3,247.8" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="288.4,263.9 288.4,269.7 283.3,272.6 278.3,269.7 278.3,263.9 283.3,261.0" fill="#061b14" opacity=".35"/>
+<polygon points="288.4,261.4 288.4,267.2 283.3,270.1 278.3,267.2 278.3,261.4 283.3,258.5" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="300.8,247.9 300.8,253.7 295.7,256.6 290.7,253.7 290.7,247.9 295.7,245.0" fill="#061b14" opacity=".35"/>
+<polygon points="300.8,245.4 300.8,251.2 295.7,254.1 290.7,251.2 290.7,245.4 295.7,242.5" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="300.8,258.6 300.8,264.4 295.7,267.3 290.7,264.4 290.7,258.6 295.7,255.7" fill="#061b14" opacity=".35"/>
+<polygon points="300.8,256.1 300.8,261.9 295.7,264.8 290.7,261.9 290.7,256.1 295.7,253.2" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="300.8,269.2 300.8,275.0 295.7,277.9 290.7,275.0 290.7,269.2 295.7,266.3" fill="#061b14" opacity=".35"/>
+<polygon points="300.8,266.7 300.8,272.5 295.7,275.4 290.7,272.5 290.7,266.7 295.7,263.8" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="313.2,253.2 313.2,259.1 308.1,262.0 303.1,259.1 303.1,253.2 308.1,250.3" fill="#061b14" opacity=".35"/>
+<polygon points="313.2,250.7 313.2,256.6 308.1,259.5 303.1,256.6 303.1,250.7 308.1,247.8" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="313.2,263.9 313.2,269.7 308.1,272.6 303.1,269.7 303.1,263.9 308.1,261.0" fill="#061b14" opacity=".35"/>
+<polygon points="313.2,261.4 313.2,267.2 308.1,270.1 303.1,267.2 303.1,261.4 308.1,258.5" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="389.6,302.7 389.6,308.5 384.5,311.5 379.5,308.5 379.5,302.7 384.5,299.8" fill="#061b14" opacity=".35"/>
+<polygon points="389.6,300.2 389.6,306.0 384.5,309.0 379.5,306.0 379.5,300.2 384.5,297.3" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="389.6,313.4 389.6,319.2 384.5,322.1 379.5,319.2 379.5,313.4 384.5,310.5" fill="#061b14" opacity=".35"/>
+<polygon points="389.6,310.9 389.6,316.7 384.5,319.6 379.5,316.7 379.5,310.9 384.5,308.0" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="402.0,297.4 402.0,303.2 397.0,306.1 391.9,303.2 391.9,297.4 397.0,294.5" fill="#061b14" opacity=".35"/>
+<polygon points="402.0,294.9 402.0,300.7 397.0,303.6 391.9,300.7 391.9,294.9 397.0,292.0" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="402.0,308.0 402.0,313.9 397.0,316.8 391.9,313.9 391.9,308.0 397.0,305.1" fill="#061b14" opacity=".35"/>
+<polygon points="402.0,305.5 402.0,311.4 397.0,314.3 391.9,311.4 391.9,305.5 397.0,302.6" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="402.0,318.7 402.0,324.5 397.0,327.4 391.9,324.5 391.9,318.7 397.0,315.8" fill="#061b14" opacity=".35"/>
+<polygon points="402.0,316.2 402.0,322.0 397.0,324.9 391.9,322.0 391.9,316.2 397.0,313.3" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="414.4,302.7 414.4,308.5 409.4,311.5 404.3,308.5 404.3,302.7 409.4,299.8" fill="#061b14" opacity=".35"/>
+<polygon points="414.4,300.2 414.4,306.0 409.4,309.0 404.3,306.0 404.3,300.2 409.4,297.3" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="414.4,313.4 414.4,319.2 409.4,322.1 404.3,319.2 404.3,313.4 409.4,310.5" fill="#061b14" opacity=".35"/>
+<polygon points="414.4,310.9 414.4,316.7 409.4,319.6 404.3,316.7 404.3,310.9 409.4,308.0" fill="#c99f57" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="345.6,156.9 345.6,162.7 340.5,165.7 335.4,162.7 335.4,156.9 340.5,154.0" fill="#061b14" opacity=".35"/>
+<polygon points="345.6,154.4 345.6,160.2 340.5,163.2 335.4,160.2 335.4,154.4 340.5,151.5" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="345.6,167.6 345.6,173.4 340.5,176.4 335.4,173.4 335.4,167.6 340.5,164.7" fill="#061b14" opacity=".35"/>
+<polygon points="345.6,165.1 345.6,170.9 340.5,173.9 335.4,170.9 335.4,165.1 340.5,162.2" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="358.0,151.6 358.0,157.4 353.0,160.3 347.9,157.4 347.9,151.6 353.0,148.6" fill="#061b14" opacity=".35"/>
+<polygon points="358.0,149.1 358.0,154.9 353.0,157.8 347.9,154.9 347.9,149.1 353.0,146.1" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="358.0,162.3 358.0,168.1 353.0,171.0 347.9,168.1 347.9,162.3 353.0,159.3" fill="#061b14" opacity=".35"/>
+<polygon points="358.0,159.8 358.0,165.6 353.0,168.5 347.9,165.6 347.9,159.8 353.0,156.8" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="358.0,172.9 358.0,178.8 353.0,181.7 347.9,178.8 347.9,172.9 353.0,170.0" fill="#061b14" opacity=".35"/>
+<polygon points="358.0,170.4 358.0,176.3 353.0,179.2 347.9,176.3 347.9,170.4 353.0,167.5" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="370.5,156.9 370.5,162.7 365.4,165.7 360.4,162.7 360.4,156.9 365.4,154.0" fill="#061b14" opacity=".35"/>
+<polygon points="370.5,154.4 370.5,160.2 365.4,163.2 360.4,160.2 360.4,154.4 365.4,151.5" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="370.5,167.6 370.5,173.4 365.4,176.4 360.4,173.4 360.4,167.6 365.4,164.7" fill="#061b14" opacity=".35"/>
+<polygon points="370.5,165.1 370.5,170.9 365.4,173.9 360.4,170.9 360.4,165.1 365.4,162.2" fill="#4c9a70" opacity="0.33" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="247.5,151.0 247.5,156.8 242.5,159.7 237.5,156.8 237.5,151.0 242.5,148.1" fill="#061b14" opacity=".35"/>
+<polygon points="247.5,148.5 247.5,154.3 242.5,157.2 237.5,154.3 237.5,148.5 242.5,145.6" fill="#3f7b5c" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="247.5,161.6 247.5,167.4 242.5,170.4 237.5,167.4 237.5,161.6 242.5,158.7" fill="#061b14" opacity=".35"/>
+<polygon points="247.5,159.1 247.5,164.9 242.5,167.9 237.5,164.9 237.5,159.1 242.5,156.2" fill="#3f7b5c" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="259.9,145.7 259.9,151.5 254.9,154.4 249.9,151.5 249.9,145.7 254.9,142.8" fill="#061b14" opacity=".35"/>
+<polygon points="259.9,143.2 259.9,149.0 254.9,151.9 249.9,149.0 249.9,143.2 254.9,140.3" fill="#3f7b5c" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="259.9,156.3 259.9,162.1 254.9,165.0 249.9,162.1 249.9,156.3 254.9,153.4" fill="#061b14" opacity=".35"/>
+<polygon points="259.9,153.8 259.9,159.6 254.9,162.5 249.9,159.6 249.9,153.8 254.9,150.9" fill="#3f7b5c" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="259.9,167.0 259.9,172.8 254.9,175.7 249.9,172.8 249.9,167.0 254.9,164.0" fill="#061b14" opacity=".35"/>
+<polygon points="259.9,164.5 259.9,170.3 254.9,173.2 249.9,170.3 249.9,164.5 254.9,161.5" fill="#3f7b5c" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="272.3,151.0 272.3,156.8 267.3,159.7 262.3,156.8 262.3,151.0 267.3,148.1" fill="#061b14" opacity=".35"/>
+<polygon points="272.3,148.5 272.3,154.3 267.3,157.2 262.3,154.3 262.3,148.5 267.3,145.6" fill="#3f7b5c" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="272.3,161.6 272.3,167.4 267.3,170.4 262.3,167.4 262.3,161.6 267.3,158.7" fill="#061b14" opacity=".35"/>
+<polygon points="272.3,159.1 272.3,164.9 267.3,167.9 262.3,164.9 262.3,159.1 267.3,156.2" fill="#3f7b5c" opacity="0.32" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="418.9,263.7 418.9,269.5 413.9,272.4 408.9,269.5 408.9,263.7 413.9,260.8" fill="#061b14" opacity=".35"/>
+<polygon points="418.9,261.2 418.9,267.0 413.9,269.9 408.9,267.0 408.9,261.2 413.9,258.3" fill="#c99f57" opacity="0.31" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="418.9,274.3 418.9,280.1 413.9,283.0 408.9,280.1 408.9,274.3 413.9,271.4" fill="#061b14" opacity=".35"/>
+<polygon points="418.9,271.8 418.9,277.6 413.9,280.5 408.9,277.6 408.9,271.8 413.9,268.9" fill="#c99f57" opacity="0.31" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="431.3,258.4 431.3,264.2 426.2,267.1 421.2,264.2 421.2,258.4 426.2,255.5" fill="#061b14" opacity=".35"/>
+<polygon points="431.3,255.9 431.3,261.7 426.2,264.6 421.2,261.7 421.2,255.9 426.2,253.0" fill="#c99f57" opacity="0.31" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="431.3,269.0 431.3,274.8 426.2,277.7 421.2,274.8 421.2,269.0 426.2,266.1" fill="#061b14" opacity=".35"/>
+<polygon points="431.3,266.5 431.3,272.3 426.2,275.2 421.2,272.3 421.2,266.5 426.2,263.6" fill="#c99f57" opacity="0.31" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="431.3,279.6 431.3,285.4 426.2,288.3 421.2,285.4 421.2,279.6 426.2,276.7" fill="#061b14" opacity=".35"/>
+<polygon points="431.3,277.1 431.3,282.9 426.2,285.8 421.2,282.9 421.2,277.1 426.2,274.2" fill="#c99f57" opacity="0.31" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="443.6,263.7 443.6,269.5 438.6,272.4 433.6,269.5 433.6,263.7 438.6,260.8" fill="#061b14" opacity=".35"/>
+<polygon points="443.6,261.2 443.6,267.0 438.6,269.9 433.6,267.0 433.6,261.2 438.6,258.3" fill="#c99f57" opacity="0.31" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<polygon points="443.6,274.3 443.6,280.1 438.6,283.0 433.6,280.1 433.6,274.3 438.6,271.4" fill="#061b14" opacity=".35"/>
+<polygon points="443.6,271.8 443.6,277.6 438.6,280.5 433.6,277.6 433.6,271.8 438.6,268.9" fill="#c99f57" opacity="0.31" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+<circle cx="296.8" cy="184.6" r="3" fill="#d8f0e1"/>
+<text x="306.8" y="178.6" fill="#e8f3ec" font-size="11.5" font-weight="700">Минск</text>
+<text x="306.8" y="193.6" fill="#9ccfb0" font-size="10">8 200</text>
+<circle cx="453.9" cy="98.3" r="13" fill="none" stroke="#e5b35c" stroke-width="1.5" opacity=".65"/>
+<circle cx="453.9" cy="98.3" r="5" fill="#f4c877"/>
+<text x="385.9" y="78.3" fill="#f7dfb4" font-size="14" font-weight="800">ВИТЕБСК · ПИЛОТ</text>
+<text x="385.9" y="125.3" fill="#e8f3ec" font-size="12" font-weight="700">1 440 организаций</text>
+<circle cx="499.7" cy="282.7" r="3" fill="#d8f0e1"/>
+<text x="509.7" y="276.7" fill="#e8f3ec" font-size="11.5" font-weight="700">Гомель</text>
+<text x="509.7" y="291.7" fill="#9ccfb0" font-size="10">1 680</text>
+<circle cx="69.6" cy="305.2" r="3" fill="#d8f0e1"/>
+<text x="79.6" y="299.2" fill="#e8f3ec" font-size="11.5" font-weight="700">Брест</text>
+<text x="79.6" y="314.2" fill="#9ccfb0" font-size="10">1 560</text>
+<circle cx="74.3" cy="200.0" r="3" fill="#d8f0e1"/>
+<text x="84.3" y="194.0" fill="#e8f3ec" font-size="11.5" font-weight="700">Гродно</text>
+<text x="84.3" y="209.0" fill="#9ccfb0" font-size="10">1 360</text>
+<circle cx="461.5" cy="184.7" r="3" fill="#d8f0e1"/>
+<text x="471.5" y="178.7" fill="#e8f3ec" font-size="11.5" font-weight="700">Могилёв</text>
+<text x="471.5" y="193.7" fill="#9ccfb0" font-size="10">1 280</text>
+<circle cx="467.0" cy="143.7" r="3" fill="#d8f0e1"/>
+<circle cx="369.6" cy="78.3" r="3" fill="#d8f0e1"/>
+<circle cx="358.5" cy="75.4" r="3" fill="#d8f0e1"/>
+<circle cx="395.5" cy="235.6" r="3" fill="#d8f0e1"/>
+<circle cx="205.0" cy="236.0" r="3" fill="#d8f0e1"/>
+<circle cx="209.8" cy="303.5" r="3" fill="#d8f0e1"/>
+<circle cx="162.8" cy="185.5" r="3" fill="#d8f0e1"/>
+<circle cx="295.7" cy="259.0" r="3" fill="#d8f0e1"/>
+<circle cx="397.0" cy="308.5" r="3" fill="#d8f0e1"/>
+<circle cx="353.0" cy="162.7" r="3" fill="#d8f0e1"/>
+<circle cx="254.9" cy="156.7" r="3" fill="#d8f0e1"/>
+<circle cx="426.2" cy="269.4" r="3" fill="#d8f0e1"/>
+<g transform="translate(24,26)"><circle cx="0" cy="0" r="5" fill="#e5b35c"/><text x="12" y="4" fill="#cfe4d6" font-size="10">пилотный регион</text><circle cx="140" cy="0" r="5" fill="#6fb98a"/><text x="152" y="4" fill="#cfe4d6" font-size="10">плотность целевых организаций</text></g>
+</svg></div>
+      <div class="contact-side">
+        <div class="figures">
+          <div class="figure"><b>53 120</b><span>целевых организаций в РБ</span></div>
+          <div class="figure hl"><b>1 440</b><span>в Витебске — пилот</span></div>
+          <div class="figure"><b>240 BYN</b><span>средний чек в год</span></div>
+        </div>
+        <div class="qr-mini">
+          <div class="qrbox"></div>
+          <div><small>Сайт проекта</small><b>glcskl.github.io/eko-norma</b></div>
+        </div>
+        <div class="contact-list">
+          <a href="https://t.me/glebentired" target="_blank" rel="noopener"><em>Telegram</em><b>@glebentired</b></a>
+          <a href="https://github.com/glcskl/eko-norma" target="_blank" rel="noopener"><em>Код</em><b>github.com/glcskl/eko-norma</b></a>
+        </div>
       </div>
     </div>
   </div>
@@ -460,8 +793,8 @@ h1 em,h2 em{font-style:normal;color:var(--green)}
   <svg class="leaf-deco bottom" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M88 10C44 10 16 34 16 66c0 13 10 24 24 24 32 0 52-28 52-66 0-6-2-10-4-14z"/><path d="M8 92c8-28 26-46 56-58"/><path d="M30 76c8-14 18-24 32-32M46 88c4-16 12-28 24-38"/></svg>
   <div class="inner" style="align-items:center;text-align:center">
     <span class="kicker rv"><i></i> 11 / Финал</span>
-    <h1 class="rv" style="--d:.08s">Готовы <em>к проверке?</em></h1>
-    <p class="lead rv" style="--d:.14s;margin-inline:auto">Первая проверка — бесплатно. Первый штраф — нет. Отсканируйте код и откройте сайт проекта.</p>
+    <h1 class="rv" style="--d:.08s">Проверка <em>за 30 секунд</em></h1>
+    <p class="lead rv" style="--d:.14s;margin-inline:auto">Демо на сайте: отметьте 5 пунктов и получите индекс готовности — без регистрации и без сохранения данных.</p>
     <div class="qr-final rv" style="--d:.2s">
       <div class="qrbox"></div>
       <div class="linkline" style="justify-content:center"><span class="box">https://glcskl.github.io/eko-norma/index.html</span></div>

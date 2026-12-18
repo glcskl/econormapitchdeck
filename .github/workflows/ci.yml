@@ -28,4 +28,5 @@ jobs:
         run: |
           python build_web.py
           test -s index.html
-          grep -q 'Готовы' index.html
+          grep -q 'Витебск' index.html
+          grep -q 'geo-map' index.html
